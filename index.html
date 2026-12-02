@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-02a | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-02b | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -382,7 +382,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-02a</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-02b</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs">
@@ -4375,7 +4375,18 @@ function taxLag(pk){ return Math.max(0,parseInt(CFG[pk]?.taxLag)||0); }
 function addMon(mon,n){ const [y,m]=mon.split('-').map(Number); const t=y*12+(m-1)+n; return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0'); }
 function addMonDate(d,n){ if(!n||!d) return d; const dd=d.slice(8,10), m=addMon(d.slice(0,7),n), last=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(); return m+'-'+String(Math.min(+dd,last)).padStart(2,'0'); }
 function taxIssueMon(mon,pk){ return addMon(mon,taxLag(pk)); }               // เดือนที่ออกใบกำกับภาษีจริง
-function taxHold(mon,pk){ return taxLag(pk)>0 && taxIssueMon(mon,pk)>todayISO().slice(0,7); } // ยังไม่ถึงรอบออก → ไม่ขึ้นในคิว
+/* รอบที่กำลังออกอยู่ = เดือนเก่าสุดที่ยังมี Invoice (โรงงานปกติ ไม่ย้อนหลัง) รอออกใบกำกับภาษี
+   เช่น 2 ธ.ค. ยังออกรอบ พ.ย. ไม่เสร็จ → รอบปัจจุบัน = พ.ย. · ถ้ารอบ พ.ย. ออกครบแล้ว → ใช้เดือนปัจจุบัน */
+let _twr=null;
+function taxWorkRound(){
+  if(_twr!==null) return _twr;
+  const today=todayISO().slice(0,7);
+  const ms=taxPending().filter(i=>!taxLag(i.plant)).map(i=>(i.dt||'').slice(0,7)).filter(m=>m&&m<=today).sort();
+  _twr=ms[0]||today; setTimeout(()=>{_twr=null;},0);
+  return _twr;
+}
+// โรงงานย้อนหลัง (เช่น SLR - PACK): ยังไม่ถึงรอบออก → ไม่ขึ้นในคิว (ทั้งตามเดือนปัจจุบัน และตามรอบที่กำลังออกอยู่)
+function taxHold(mon,pk){ if(!(taxLag(pk)>0)) return false; const iss=taxIssueMon(mon,pk); return iss>todayISO().slice(0,7)||iss>taxWorkRound(); }
 function taxDefaultDate(mon,pk){ return mon?(pk?taxIssueMon(mon,pk):mon)+'-25':todayISO(); }
 function onTaxMonChange(){
   _taxMonPicked=true;
