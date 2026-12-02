@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-02b | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-02e | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -382,7 +382,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-02b</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-02e</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs">
@@ -1266,6 +1266,21 @@ function downloadText(text,filename,type){ downloadBlob(new Blob([text],{type:(t
 
 /* สร้าง PDF จากเอกสาร HTML ชุดเดียวกับที่ใช้พิมพ์ — แสดงผลใน iframe แยก แล้วแปลงทีละหน้า A4 */
 let _pdfBusy=false;
+/* ตัวขีดล่าง "_" ในฟอนต์ไทย (Sarabun) อยู่ต่ำและบางมาก → พิมพ์/PDF แล้วแทบมองไม่เห็นหรือโดนตัด
+   ยกขึ้นเล็กน้อยและทำให้หนาขึ้น (เฉพาะตัวอักษรในเนื้อหา ไม่แตะโค้ด/สไตล์) */
+function fixUnderscoreHTML(html){
+  if(!/_/.test(html)) return html;
+  try{
+    const d=new DOMParser().parseFromString(html,'text/html');
+    const w=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/_/.test(n.nodeValue)&&!n.parentNode.closest('script,style,textarea')?1:2});
+    const nodes=[]; while(w.nextNode()) nodes.push(w.currentNode);
+    if(!nodes.length) return html;
+    nodes.forEach(n=>{ const f=d.createDocumentFragment();
+      n.nodeValue.split(/(_)/).forEach(t=>{ if(t==='_'){ const sp=d.createElement('span'); sp.setAttribute('style','position:relative;top:-.16em;font-weight:700;font-family:Arial,Helvetica,sans-serif'); sp.textContent='_'; f.appendChild(sp); } else if(t) f.appendChild(d.createTextNode(t)); });
+      n.parentNode.replaceChild(f,n); });
+    return '<!DOCTYPE html>'+d.documentElement.outerHTML;
+  }catch(e){ return html; }
+}
 async function exportPDF(doc){
   if(_pdfBusy) return;
   _pdfBusy=true;
@@ -1278,7 +1293,7 @@ async function exportPDF(doc){
   ifr.setAttribute('aria-hidden','true');
   // กว้างกว่าหน้ากระดาษเล็กน้อยและสูงมาก เพื่อไม่ให้มี scrollbar ไปเบียดความกว้างตอนแปลงเป็นภาพ
   ifr.style.cssText=`position:fixed;left:-${contentPx+400}px;top:0;width:${contentPx+60}px;height:6000px;border:0;background:#fff`;
-  const html=doc.html.replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
+  const html=fixUnderscoreHTML(doc.html).replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
     .replace('</head>','<style>@media screen{html,body{background:#fff}.ti-page{border:none!important;box-shadow:none!important}}</style></head>');
   try{
     await new Promise((res,rej)=>{ ifr.onload=res; ifr.onerror=rej; ifr.srcdoc=html; document.body.appendChild(ifr); });
@@ -4573,14 +4588,59 @@ function genTaxInvoices(){
   if(cancelled.length){
     const c=document.createElement('div');
     c.className='card no-print';
-    c.innerHTML=`<div class="ch"><div class="ct">🚫 ใบกำกับภาษีที่ยกเลิกแล้ว (${monthLabel(mon)})</div></div>
-      <table class="dt"><thead><tr><th>เลขที่</th><th>โรงงาน</th><th class="num">ยอด (฿)</th><th>ยกเลิกเมื่อ</th><th>เหตุผล</th></tr></thead><tbody>
-      ${cancelled.map(t=>`<tr><td>${esc(t.no)}</td><td>${t.plant?esc(CFG[t.plant]?.name||t.plant):'กลุ่ม '+esc(t.group)}</td><td class="num">${fmtNum(t.grand)}</td><td style="font-size:12px">${t.cancelledAt?new Date(t.cancelledAt).toLocaleString('th-TH'):''}</td><td style="font-size:12px">${esc(t.cancelReason||'')}</td></tr>`).join('')}
+    c.innerHTML=`<div class="ch"><div class="ct">🚫 ใบกำกับภาษีที่ยกเลิกแล้ว (${monthLabel(mon)})</div>
+        <button class="btn bd bsm" onclick="purgeCancelledTax('${mon}')" title="สำหรับใบที่ออกทดสอบ/ยังไม่เคยพิมพ์หรือส่งลูกค้า">🗑️ ลบประวัติใบที่เลือก (ข้อมูลทดสอบ)</button></div>
+      <div style="font-size:12px;color:var(--muted);margin:-.25rem 0 .5rem">ใบที่ยกเลิกต้องเก็บไว้ตามหลักภาษี — ลบได้เฉพาะใบที่ออก<b>ทดสอบ</b> และยังไม่เคยพิมพ์/ส่งให้ลูกค้า · ลบแล้วตั้งเลขเริ่มใหม่ได้</div>
+      <table class="dt"><thead><tr><th style="width:30px"><input type="checkbox" onchange="document.querySelectorAll('.txc-chk-${mon}').forEach(x=>x.checked=this.checked)"></th><th>เลขที่</th><th>โรงงาน</th><th class="num">ยอด (฿)</th><th>ยกเลิกเมื่อ</th><th>เหตุผล</th></tr></thead><tbody>
+      ${cancelled.sort((a,b)=>String(a.no).localeCompare(String(b.no))).map(t=>`<tr><td><input type="checkbox" class="txc-chk-${mon}" value="${esc(String(t.id))}"></td><td>${esc(t.no)}</td><td>${t.plant?esc(CFG[t.plant]?.name||t.plant):'กลุ่ม '+esc(t.group)}</td><td class="num">${fmtNum(t.grand)}</td><td style="font-size:12px">${t.cancelledAt?new Date(t.cancelledAt).toLocaleString('th-TH'):''}</td><td style="font-size:12px">${esc(t.cancelReason||'')}</td></tr>`).join('')}
       </tbody></table>`;
     container.appendChild(c);
   }
 }
 
+/* ลบประวัติใบกำกับภาษีที่ยกเลิกแล้ว (เฉพาะข้อมูลทดสอบ) แล้วเสนอให้ตั้งเลขถัดไปใหม่ */
+async function purgeCancelledTax(mon){
+  const ids=[...document.querySelectorAll('.txc-chk-'+mon+':checked')].map(x=>x.value);
+  if(!ids.length){ alert('ติ๊กเลือกใบที่ต้องการลบก่อน (ช่องซ้ายสุด หรือช่องบนหัวตารางเพื่อเลือกทั้งหมด)'); return; }
+  const list=S.taxInvoices.filter(t=>ids.includes(String(t.id))&&t.status==='cancelled');
+  const v=prompt(`ลบประวัติใบกำกับภาษีที่ยกเลิก ${list.length} ใบ:\n${list.slice(0,12).map(t=>t.no).join(', ')}${list.length>12?' …':''}\n\nทำเฉพาะใบที่ออกทดสอบและยังไม่เคยพิมพ์/ส่งลูกค้าเท่านั้น — ลบแล้วกู้คืนไม่ได้ (ยกเว้นจากสำรองอัตโนมัติ)\nพิมพ์คำว่า ลบ เพื่อยืนยัน`,'');
+  if(v!=='ลบ') return;
+  const idSet=new Set(list.map(t=>String(t.id)));
+  S.taxInvoices=S.taxInvoices.filter(t=>!idSet.has(String(t.id)));
+  list.forEach(t=>addTomb('tax_invoices',t.id));
+  persistLocal();
+  if(ensureDB()){ try{ for(const t of list) await _db.collection('tax_invoices').doc(String(t.id)).delete(); const tb=getTombs(); await _db.collection('settings').doc('deleted').set({tax_invoices:tb.tax_invoices||[]},{merge:true}); }catch(e){ showToast('⚠️ ลบบน Firebase ไม่สำเร็จ: '+(e.code||e.message)); } }
+  genTaxInvoices();
+  showToast(`🗑️ ลบประวัติใบที่ยกเลิก ${list.length} ใบแล้ว`);
+  suggestTaxCounter();
+}
+/* เลขที่ใช้จริงล่าสุด (ไม่รวมใบที่ลบประวัติแล้ว) → เสนอเลขถัดไป */
+/* เตือนถ้าเลขถัดไปไม่ต่อจากเลขล่าสุดที่มีในระบบ (มีเลขข้าม — เช่นจากใบที่ยกเลิก หรือเครื่องอื่นออกเลขไปแล้ว) */
+function taxGapNote(){
+  const mx=taxMaxUsed(); if(!mx) return '';
+  const num=t=>parseInt((String(t.no).match(/(\d+)$/)||[])[1])||0;
+  const mine=S.taxInvoices.filter(t=>String(t.no||'').startsWith(TAX_INV_PREFIX+' '));
+  const canc=new Set(mine.filter(t=>t.status==='cancelled').map(num)), iss=new Set(mine.filter(t=>t.status!=='cancelled').map(num));
+  // เลขก่อนหน้าเลขถัดไปที่เป็นใบยกเลิกต่อเนื่องกัน (ไม่มีใบใช้งานเลขเดียวกัน)
+  let k=TAX_INV_COUNTER-1, n=0; while(canc.has(k)&&!iss.has(k)){ n++; k--; }
+  if(n) return `\n\n⚠️ เลข ${fmtTaxNo(k+1)}${n>1?' – '+fmtTaxNo(TAX_INV_COUNTER-1):''} (${n} เลข) เป็นใบที่ยกเลิกแล้ว จะไม่ถูกใช้ซ้ำ — รอบนี้เริ่มที่ ${fmtTaxNo(TAX_INV_COUNTER)}\nถ้าเป็นใบทดสอบที่ยังไม่เคยพิมพ์/ส่ง: กด ยกเลิก → ลบประวัติใบที่ยกเลิก (ระบบจะให้ตั้งเลขถัดไปใหม่)`;
+  if(TAX_INV_COUNTER>mx+1) return `\n\n⚠️ เลขถัดไป ${fmtTaxNo(TAX_INV_COUNTER)} ไม่ต่อจากเลขล่าสุดในระบบ ${fmtTaxNo(mx)}`;
+  return '';
+}
+function taxMaxUsed(prefix){
+  prefix=prefix||TAX_INV_PREFIX;
+  const u=S.taxInvoices.filter(t=>String(t.no||'').startsWith(prefix+' ')).map(t=>parseInt((String(t.no).match(/(\d+)$/)||[])[1])||0);
+  return u.length?Math.max(...u):0;
+}
+function suggestTaxCounter(){
+  const mx=taxMaxUsed(), cur=TAX_INV_COUNTER;
+  const def=mx?mx+1:cur;
+  const v=prompt(`ตั้งเลขที่ใบกำกับภาษีถัดไป\n\nเลขสูงสุดที่ยังมีในระบบ: ${mx?fmtTaxNo(mx):'— (ไม่มี)'}\nเลขถัดไปตอนนี้: ${fmtTaxNo(cur)}\n\nกรอกเลขถัดไปที่ต้องการ (เว้นว่าง = ไม่เปลี่ยน)`,String(def));
+  if(!v) return;
+  const n=parseInt(v); if(!(n>0)) return;
+  const st=document.getElementById('tax-start'); if(st) st.value=String(n).padStart(7,'0');
+  saveTaxCounter();
+}
 /* ชุดงานที่มี Invoice เลือกไว้ในเดือนนี้ ตามลำดับการออกเลข */
 function taxBatchFor(mon){
   return taxSetOrder(mon).map(sk=>{const sel=new Set(taxSelIds(mon,sk));
@@ -4591,7 +4651,8 @@ async function doIssueTax(mon,sk,invs,date){
   const pk=skPlant(sk), t=taxTotals(invs), bill=plantBill(pk);
   const drafts=invs.filter(i=>invStatus(i)!=='confirmed');
   const no=await allocTaxNo();
-  const rec={id:`${mon}__P${pk}__${no.replace(/\s+/g,'')}`,mon,plant:pk,no,date,
+  const rec={id:`${mon}__P${pk}__${no.replace(/\s+/g,'')}__${Date.now().toString(36)}`,mon,   // ต่อท้ายเวลา: เลขเดิมที่ออกใหม่หลังลบประวัติ จะไม่ชนกับรายการที่ถูกลบ
+   plant:pk,no,date,
     invIds:invs.map(i=>i.id),up:t.up,vat:t.vat,grand:t.grand,bill:JSON.parse(JSON.stringify(bill)),
     set:skIsSp(sk)?'special':'main',status:'issued',issuedAt:new Date().toISOString()};
   S.taxInvoices.push(rec);
@@ -4613,7 +4674,7 @@ async function issueTax(mon,sk){
   const bill=plantBill(pk), miss=billMissing(pk);
   if(miss.length&&!confirm(`⚠️ ${CFG[pk]?.name||pk} ยังไม่มี${miss.join('/')}ลูกค้า (ตั้งค่า → ข้อมูลลูกค้า)\nออกต่อหรือไม่?`)) return;
   let nx=''; try{ nx=document.getElementById('tax-counter-preview')?.textContent||''; }catch(e){}
-  if(!confirm(`ออกใบกำกับภาษีจริง — ${skLabel(sk)}${nx?'\n'+nx:''}\n${bill.name} (${bill.branch||''})\nวันที่ ${date}${date.slice(0,7)!==taxIssueMon(mon,pk)?'  ⚠️ คนละเดือนกับ Invoice ('+monthLabel(mon)+')':''}\n\nInvoice ${invs.length} ใบ\nมูลค่าสินค้า ${fmtNum(t.up)}\nภาษีมูลค่าเพิ่ม ${fmtNum(t.vat)}\nรวมทั้งสิ้น ${fmtNum(t.grand)} บาท${drafts.length?`\n\n⚠️ มี Invoice ร่าง ${drafts.length} ใบ (${drafts.map(i=>i.no).join(', ')}) จะถูกยืนยันอัตโนมัติ`:''}\n\nเมื่อออกแล้ว เลขที่จะถูกใช้ทันที และ Invoice ในใบนี้จะถูกล็อกไม่ให้แก้ไข/ลบ\nต้องการดำเนินการต่อ?`)) return;
+  if(!confirm(`ออกใบกำกับภาษีจริง — ${skLabel(sk)}${nx?'\n'+nx:''}${taxGapNote()}\n${bill.name} (${bill.branch||''})\nวันที่ ${date}${date.slice(0,7)!==taxIssueMon(mon,pk)?'  ⚠️ คนละเดือนกับ Invoice ('+monthLabel(mon)+')':''}\n\nInvoice ${invs.length} ใบ\nมูลค่าสินค้า ${fmtNum(t.up)}\nภาษีมูลค่าเพิ่ม ${fmtNum(t.vat)}\nรวมทั้งสิ้น ${fmtNum(t.grand)} บาท${drafts.length?`\n\n⚠️ มี Invoice ร่าง ${drafts.length} ใบ (${drafts.map(i=>i.no).join(', ')}) จะถูกยืนยันอัตโนมัติ`:''}\n\nเมื่อออกแล้ว เลขที่จะถูกใช้ทันที และ Invoice ในใบนี้จะถูกล็อกไม่ให้แก้ไข/ลบ\nต้องการดำเนินการต่อ?`)) return;
   let rec;
   try{ rec=await doIssueTax(mon,sk,invs,date); }
   catch(e){ alert('จองเลขที่ใบกำกับภาษีไม่สำเร็จ: '+(e.code||e.message)+'\nยังไม่มีการใช้เลขที่ใด ๆ'); return; }
@@ -4628,7 +4689,7 @@ async function issueQueueAll(){
   const miss=[...new Set(batch.filter(b=>billMissing(b.pk).length).map(b=>b.pk))];
   const lines=batch.map((b,n)=>`${n+1}. ${fmtTaxNo(TAX_INV_COUNTER+n)}  ${monthLabel(b.mon)} · ${skLabel(b.sk)} — ${b.invs.length} Invoice — ${fmtNum(taxTotals(b.invs).grand)} บาท (วันที่ ${b.date})`).join('\n');
   const drafts=batch.reduce((a,b)=>a+b.invs.filter(i=>invStatus(i)!=='confirmed').length,0);
-  if(!confirm(`ออกใบกำกับภาษีจริง ${batch.length} ใบ ตามลำดับคิว:\n\n${lines}${miss.length?`\n\n⚠️ ยังไม่มีที่อยู่/เลขภาษีลูกค้า: ${miss.map(pk=>CFG[pk]?.name||pk).join(', ')}`:''}${drafts?`\n\n⚠️ Invoice ร่าง ${drafts} ใบจะถูกยืนยันอัตโนมัติ`:''}\n\n(เลขที่จริงอาจต่างจากนี้ ถ้ามีเครื่องอื่นออกเลขไปก่อน)\nเมื่อออกแล้ว เลขที่จะถูกใช้ทันที และ Invoice จะถูกล็อก\nต้องการดำเนินการต่อ?`)) return;
+  if(!confirm(`ออกใบกำกับภาษีจริง ${batch.length} ใบ ตามลำดับคิว:\n\n${lines}${taxGapNote()}${miss.length?`\n\n⚠️ ยังไม่มีที่อยู่/เลขภาษีลูกค้า: ${miss.map(pk=>CFG[pk]?.name||pk).join(', ')}`:''}${drafts?`\n\n⚠️ Invoice ร่าง ${drafts} ใบจะถูกยืนยันอัตโนมัติ`:''}\n\n(เลขที่จริงอาจต่างจากนี้ ถ้ามีเครื่องอื่นออกเลขไปก่อน)\nเมื่อออกแล้ว เลขที่จะถูกใช้ทันที และ Invoice จะถูกล็อก\nต้องการดำเนินการต่อ?`)) return;
   const done=[];
   for(const b of batch){
     try{ done.push(await doIssueTax(b.mon,b.sk,b.invs,b.date)); }
@@ -4946,7 +5007,7 @@ function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon){
   const col=(cls,get)=>{let h='';for(let i=0;i<n;i++) h+='<div class="ti-r '+cls+'">'+(rows[i]?get(rows[i]):'')+'</div>';return h;};
   // รายการยาว (เลขที่ Invoice รูปแบบใหม่) → ย่อขนาดตัวอักษรให้พอดีช่อง แทนการดันช่องจำนวนเงินตกขอบ
   // ลำดับ / รายการ / จำนวนเงิน ใช้ขนาดอักษรเท่ากัน (ค่าเดียวทั้งตาราง = ขนาดที่ทำให้รายการที่ยาวที่สุดยังพอดีช่อง, สูงสุด 10pt)
-  const rowPt=Math.min(10,...rows.map(r=>fitPt(r.desc,362,10,6.5)));
+  const rowPt=Math.min(11,...rows.map(r=>fitPt(r.desc,392,11,6.5)));   // รายการในใบกำกับภาษี 11pt (ย่ออัตโนมัติถ้าชื่อยาวเกินช่อง)
   const fitDesc=t=>esc(t);
 
   /* เส้นปะกรอบ: ปรับที่ TI_DASH (ความยาวขีด/ระยะห่าง/ความหนา หน่วย px) — ใช้ค่าตัวเลขตรง ๆ เพื่อให้ export PDF แสดงผลได้ */
@@ -6067,7 +6128,7 @@ async function printDocNow(doc){
   ifr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
   const mg=(doc.margin||[10,10,10,10]).map(x=>(+x||0)+'mm').join(' ');
   // @page margin 0 → เบราว์เซอร์ไม่พิมพ์ วันที่/ชื่อหน้า/URL/เลขหน้า ที่หัว-ท้ายกระดาษ ; ระยะขอบย้ายไปเป็น padding แทน
-  const html=doc.html.replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
+  const html=fixUnderscoreHTML(doc.html).replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
     .replace('</head>',`<style>@page{margin:0!important}@media print{html,body{margin:0!important}body{padding:${mg}!important}}</style></head>`);
   await new Promise(res=>{ ifr.onload=res; ifr.srcdoc=html; document.body.appendChild(ifr); });
   const w=ifr.contentWindow;
@@ -6103,7 +6164,7 @@ function showDocPreview(doc,title){
     document.body.appendChild(m);
   }
   document.getElementById('doc-pv-title').textContent='👁️ '+title;
-  const html=doc.html.replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
+  const html=fixUnderscoreHTML(doc.html).replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
     .replace('</head>','<style>@media screen{html{background:#e9ecf1}body{background:#fff;max-width:210mm;margin:16px auto!important;padding:12mm!important;box-shadow:0 2px 12px rgba(0,0,0,.15)}}</style></head>');
   document.getElementById('doc-pv-frame').srcdoc=html;
   m.style.display='flex';
@@ -6510,9 +6571,9 @@ async function dbLoad(quiet){
     ]);
     // รายการที่ถูกลบ: รวมทั้งสองฝั่ง
     const lt=getTombs(), dt=delSnap.exists?delSnap.data():{};
-    const tombs={timesheets:[...new Set([...(lt.timesheets||[]),...(dt.timesheets||[])])],invoices:[...new Set([...(lt.invoices||[]),...(dt.invoices||[])])]};
+    const tombs={timesheets:[...new Set([...(lt.timesheets||[]),...(dt.timesheets||[])])],invoices:[...new Set([...(lt.invoices||[]),...(dt.invoices||[])])],tax_invoices:[...new Set([...(lt.tax_invoices||[]),...(dt.tax_invoices||[])])]};
     try{localStorage.setItem('ccs_deleted',JSON.stringify(tombs));}catch(e){}
-    const up={timesheets:[],invoices:[],tax_invoices:[]}, dels={timesheets:[],invoices:[]};
+    const up={timesheets:[],invoices:[],tax_invoices:[]}, dels={timesheets:[],invoices:[],tax_invoices:[]};
     const merge=(local,remote,col,norm)=>{
       const dead=new Set(tombs[col]||[]);
       const map=new Map();
@@ -6558,7 +6619,7 @@ async function dbLoad(quiet){
       writes.slice(i,i+400).forEach(([op,col,x])=>{ const ref=_db.collection(col).doc(String(op==='set'?x.id:x)); op==='set'?b.set(ref,clean(x)):b.delete(ref); });
       await b.commit();
     }
-    if(tombs.timesheets.length||tombs.invoices.length) await _db.collection('settings').doc('deleted').set(tombs);
+    if(tombs.timesheets.length||tombs.invoices.length||tombs.tax_invoices.length) await _db.collection('settings').doc('deleted').set(tombs);
     if(dbNext<TAX_INV_COUNTER) await _db.collection('settings').doc('tax_counter').set({next:TAX_INV_COUNTER,prefix:TAX_INV_PREFIX},{merge:true});
     if(cfgUp) await dbSaveSettings();
     setDBStatus('connected');
