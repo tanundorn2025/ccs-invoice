@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-02e | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-02f | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -13,6 +13,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 <style>
+/* ตัว "_" ของ Sarabun อยู่ต่ำมาก → ในช่องกรอกโดนตัดหาย / พิมพ์แล้วจาง : ใช้ "_" จากฟอนต์ทั่วไปแทนเฉพาะตัวนี้ */
+@font-face{font-family:'USfix';src:local('Arial'),local('Helvetica'),local('Liberation Sans'),local('DejaVu Sans'),local('Noto Sans');unicode-range:U+005F;}
 :root{
   --navy:#1a3a5c;--navy2:#2563a8;--gold:#d4920e;--goldbg:#fef3dc;
   --green:#1a6b3c;--greenbg:#dcf0e5;--red:#9b1c1c;--redbg:#fee2e2;
@@ -21,15 +23,15 @@
   --r:10px;--rl:16px;--shd:0 1px 4px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.6}
+body{font-family:'USfix','Sarabun',sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.6}
 
 .hdr{background:var(--navy);color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .hdr-logo{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
 .hdr-badge{background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
-.hdr-meta{font-size:12px;opacity:.65;font-family:'Sarabun',sans-serif}
+.hdr-meta{font-size:12px;opacity:.65;font-family:'USfix','Sarabun',sans-serif}
 
 .tabs{background:var(--surf);border-bottom:1px solid var(--bord);display:flex;padding:0 1.5rem;overflow-x:auto}
-.tb{padding:13px 18px;font-size:13.5px;font-weight:500;font-family:'Sarabun',sans-serif;cursor:pointer;background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tb{padding:13px 18px;font-size:13.5px;font-weight:500;font-family:'USfix','Sarabun',sans-serif;cursor:pointer;background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .tb:hover{color:var(--navy2);background:var(--surf2)}
 .tb.on{color:var(--navy);border-bottom-color:var(--navy2);font-weight:600}
 
@@ -50,16 +52,16 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);font
 label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{
   padding:7px 10px;border:1px solid var(--bord);border-radius:var(--r);
-  font-family:'Sarabun',sans-serif;font-size:13.5px;color:var(--txt);background:var(--surf);
+  font-family:'USfix','Sarabun',sans-serif;font-size:13.5px;color:var(--txt);background:var(--surf);
   transition:border-color .18s,box-shadow .18s;width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(37,99,168,.12)}
-input[type=number]{font-family:'Sarabun',sans-serif}
+input[type=number]{font-family:'USfix','Sarabun',sans-serif}
 input[readonly]{background:#f8f9fb;color:var(--muted)}
 
 .st{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;
   margin:1rem 0 .5rem;padding-bottom:5px;border-bottom:1px solid var(--bord);display:flex;align-items:center;gap:5px}
 
-.btn{padding:7px 14px;border-radius:var(--r);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;
+.btn{padding:7px 14px;border-radius:var(--r);font-family:'USfix','Sarabun',sans-serif;font-size:13px;font-weight:600;
   cursor:pointer;border:none;transition:all .18s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .bp{background:var(--navy);color:#fff}.bp:hover{background:var(--navy2)}
 .ba{background:var(--gold);color:var(--navy)}.ba:hover{background:#b87d0c}
@@ -81,7 +83,7 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem;margin-bottom:1rem}
 .sc{background:var(--surf2);border:1px solid var(--bord);border-radius:var(--r);padding:.75rem}
 .sl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:2px}
-.sv{font-size:19px;font-weight:700;color:var(--navy);font-family:'Sarabun',sans-serif}
+.sv{font-size:19px;font-weight:700;color:var(--navy);font-family:'USfix','Sarabun',sans-serif}
 .sv.gold{color:var(--gold)}.sv.grn{color:var(--green)}
 
 /* ================================================
@@ -94,7 +96,7 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 .ts-zoom-bar{display:flex;align-items:center;gap:8px;margin-top:6px;padding:4px 6px;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bord)}
 .ts-zoom-bar label{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 .ts-zoom-bar input[type=range]{flex:1;accent-color:var(--navy)}
-.ts-zoom-bar span{font-size:12px;font-family:'Sarabun',sans-serif;color:var(--navy);min-width:36px;text-align:center}
+.ts-zoom-bar span{font-size:12px;font-family:'USfix','Sarabun',sans-serif;color:var(--navy);min-width:36px;text-align:center}
 .ts-scale-wrap{transform-origin:top left;transition:transform .15s}
 .att{border-collapse:separate;border-spacing:0;font-size:11px;width:100%;min-width:900px}
 
@@ -123,7 +125,7 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 .att input.dc{
   width:24px;padding:2px 1px;font-size:16px;
   border:1px solid #b8c4d8;border-radius:3px;text-align:center;
-  font-family:'Sarabun',sans-serif;background:#ffffff;color:#1a2035}
+  font-family:'USfix','Sarabun',sans-serif;background:#ffffff;color:#1a2035}
 .att input.dc:focus{border-color:var(--navy2);outline:none;background:#e8f0fc}
 
 /* เซลล์วันที่มี OT เลขล่าง = ชั่วโมง, เลขบน = OT */
@@ -131,20 +133,20 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 /* ป้าย OT / W: แต่ละตัวอยู่กึ่งกลางแถวของตัวเอง (สูงเท่าช่อง OT / ช่องวัน) */
 .otw-row{display:flex!important;align-items:center;justify-content:center;padding:0!important}
 .otw-row span{font-weight:700;font-size:9px;line-height:1}
-.cell-ot{font-size:8px;color:#c8060a;font-weight:700;line-height:1;min-height:9px;font-family:'Sarabun',sans-serif}
+.cell-ot{font-size:8px;color:#c8060a;font-weight:700;line-height:1;min-height:9px;font-family:'USfix','Sarabun',sans-serif}
 .cell-day{display:flex;align-items:center;justify-content:center}
 
-.att input.nm-in{width:100%;padding:4px 5px;font-size:14px;border:1px solid #ccc;border-radius:3px;font-family:'Sarabun',sans-serif}
+.att input.nm-in{width:100%;padding:4px 5px;font-size:14px;border:1px solid #ccc;border-radius:3px;font-family:'USfix','Sarabun',sans-serif}
 .att input.nm-in:focus{border-color:var(--navy2);outline:none}
 
 /* OT / H / OT.H / Total summary columns */
-.att .ot-col{background:#e8f5d8;font-family:'Sarabun',sans-serif;font-size:13.5px;min-width:42px;color:#2d5016;font-weight:600}
-.att .h-col{background:#d8f0e4;font-family:'Sarabun',sans-serif;font-size:13.5px;min-width:42px;color:#1a4a2e;font-weight:600}
-.att .oth-col{background:#f0d8ec;font-family:'Sarabun',sans-serif;font-size:13.5px;min-width:42px;color:#4a1a40;font-weight:600}
-.att .ttl-col{background:#d8e4f8;font-weight:700;font-family:'Sarabun',sans-serif;font-size:13.5px;min-width:44px;color:#1a2a5c}
+.att .ot-col{background:#e8f5d8;font-family:'USfix','Sarabun',sans-serif;font-size:13.5px;min-width:42px;color:#2d5016;font-weight:600}
+.att .h-col{background:#d8f0e4;font-family:'USfix','Sarabun',sans-serif;font-size:13.5px;min-width:42px;color:#1a4a2e;font-weight:600}
+.att .oth-col{background:#f0d8ec;font-family:'USfix','Sarabun',sans-serif;font-size:13.5px;min-width:42px;color:#4a1a40;font-weight:600}
+.att .ttl-col{background:#d8e4f8;font-weight:700;font-family:'USfix','Sarabun',sans-serif;font-size:13.5px;min-width:44px;color:#1a2a5c}
 
-.att .tot-row td{background:#ffffff;color:#000000;font-weight:800;font-family:'Sarabun',sans-serif;font-size:13.5px;padding:12px 2px;border-top:2px solid #333}
-.att .tot-row td.nm{font-family:'Sarabun',sans-serif;background:#ffffff;color:#000000;font-size:14px}
+.att .tot-row td{background:#ffffff;color:#000000;font-weight:800;font-family:'USfix','Sarabun',sans-serif;font-size:13.5px;padding:12px 2px;border-top:2px solid #333}
+.att .tot-row td.nm{font-family:'USfix','Sarabun',sans-serif;background:#ffffff;color:#000000;font-size:14px}
 .att .sub-hdr td{background:#bfbfbf;color:#000000;font-weight:600;font-size:11px;padding:10px 2px;line-height:1.3}
 .att .sub-hdr td.nm{padding:10px 7px}
 
@@ -164,8 +166,8 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
   background:#fff5f5;border-color:#e89090;text-align:right}
 .att input.dc.dc-ot-in:focus{background:#fff0f0;border-color:#c8060a}
 
-.att .val-cell{font-family:'Sarabun',sans-serif;font-size:10.5px}
-.att .sum-row td{background:#f0eef8;font-weight:700;font-family:'Sarabun',sans-serif}
+.att .val-cell{font-family:'USfix','Sarabun',sans-serif;font-size:10.5px}
+.att .sum-row td{background:#f0eef8;font-weight:700;font-family:'USfix','Sarabun',sans-serif}
 .att .remark-row td{background:#fffbe0;font-size:11px;text-align:left;padding:4px 7px;color:var(--muted);font-style:italic}
 
 /* วันที่ซ้ำกับงวดที่บันทึกไว้แล้ว */
@@ -232,7 +234,7 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 .inv-live{margin-top:1rem;border:1px solid var(--bord);border-radius:var(--r);overflow:hidden}
 .inv-live table{width:100%;border-collapse:collapse;font-size:13px}
 .inv-live td{padding:6px 12px;border-bottom:1px solid #eef0f4}
-.inv-live td.n{text-align:right;font-family:'Sarabun',sans-serif;white-space:nowrap}
+.inv-live td.n{text-align:right;font-family:'USfix','Sarabun',sans-serif;white-space:nowrap}
 .inv-live tr.g td{background:var(--navy);color:#fff;font-weight:800;font-size:14.5px;border-bottom:none}
 .inv-live tr.s td{background:#f4f6fa;font-weight:700}
 
@@ -241,7 +243,7 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 .inv-edit.draft{background:var(--goldbg);border:1px solid #e9c77a;border-left:4px solid var(--gold);color:#6b4a00}
 
 .att input.dc.dc-bad{background:#ffe1e1!important;border:2px solid #c8060a!important;color:#c8060a!important;font-weight:800}
-#ts-remark{display:block;width:100%;min-height:3.6em;resize:vertical;border:none;border-bottom:1px solid #aaa;background:transparent;font-family:Sarabun,sans-serif;font-size:15px;line-height:1.75;padding:2px 6px;
+#ts-remark{display:block;width:100%;min-height:3.6em;resize:vertical;border:none;border-bottom:1px solid #aaa;background:transparent;font-family:USfix,Sarabun,sans-serif;font-size:15px;line-height:1.75;padding:2px 6px;
   background-image:linear-gradient(transparent calc(1.75em - 1px),#c9c9c9 calc(1.75em - 1px));background-size:100% 1.75em;background-attachment:local}
 
 #i-oth.inv-bad,#i-hot.inv-bad,#i-oth.inv-bad:focus,#i-hot.inv-bad:focus{border-color:#c8060a!important;box-shadow:0 0 0 2px #c8060a!important;background:#fff4f4!important;color:#c8060a}
@@ -271,7 +273,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 .lf-gb .dt tr.lf-cur td:first-child{box-shadow:inset 4px 0 0 #1a8a4a}
 .lf-del{background:none;border:1px solid transparent;color:#b42318;cursor:pointer;font-size:13px;padding:3px 6px;border-radius:6px}
 .lf-del:hover{border-color:#f1b8b4;background:#fdecea}
-.dt .num{font-family:'Sarabun',sans-serif;text-align:right}
+.dt .num{font-family:'USfix','Sarabun',sans-serif;text-align:right}
 .dt .tr-tot td{background:var(--navy);color:#fff;font-weight:700}
 .dt .tr-sub td{background:var(--goldbg);font-weight:600;color:var(--navy)}
 
@@ -284,11 +286,11 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 .inv-tbl th{background:var(--navy);color:#fff;padding:6px 10px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .inv-page,.inv-page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .inv-tbl td{padding:5px 10px;border-bottom:1px solid #eee}
-.inv-tbl .num{text-align:right;font-family:'Sarabun',sans-serif}
+.inv-tbl .num{text-align:right;font-family:'USfix','Sarabun',sans-serif}
 .totals{margin-top:.75rem}
 .t-row{display:flex;justify-content:flex-end;gap:2rem;padding:4px 0;font-size:13px;border-top:1px solid var(--bord)}
 .t-row.grand{font-weight:700;font-size:14.5px;color:var(--navy);border-top:2px solid var(--navy);padding-top:7px}
-.t-lbl{color:var(--muted)}.t-val{font-family:'Sarabun',sans-serif;min-width:130px;text-align:right}
+.t-lbl{color:var(--muted)}.t-val{font-family:'USfix','Sarabun',sans-serif;min-width:130px;text-align:right}
 
 .fcrd{background:var(--surf);border:1px solid var(--bord);border-radius:var(--r);overflow:hidden;margin-bottom:.75rem}
 .fhdr{background:var(--navy);color:#fff;padding:8px 13px;font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center}
@@ -382,7 +384,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-02e</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-02f</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs">
@@ -494,7 +496,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
       oninput="applyZoom(this.value)"
       style="width:100px;accent-color:#1a3a5c;cursor:pointer">
     <button onclick="stepZoom(10)" style="border:none;background:none;font-size:16px;cursor:pointer;color:#555;padding:0 2px">+</button>
-    <span id="ts-zoom-val" style="font-size:12px;font-family:Sarabun,sans-serif;color:#1a3a5c;min-width:36px;text-align:center">100%</span>
+    <span id="ts-zoom-val" style="font-size:12px;font-family:USfix,Sarabun,sans-serif;color:#1a3a5c;min-width:36px;text-align:center">100%</span>
     <button onclick="applyZoom(100)" style="border:1px solid #dde1e9;background:#f8f9fb;border-radius:4px;font-size:11px;cursor:pointer;padding:2px 6px;color:#555">รีเซ็ต</button>
   </div>
 
@@ -511,10 +513,10 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
     <div style="background:#1a3a5c;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between">
       <span style="font-size:15px;font-weight:700">👁️ Preview ใบบันทึกเวลา</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button onclick="printTSNow()" style="background:#fff;color:#1a3a5c;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif">🖨️ พิมพ์</button>
-        <button onclick="exportTSPdf()" style="background:#1a8a4a;color:#fff;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif">📄 Export PDF</button>
-        <button onclick="doPrintTS()" style="background:#d4920e;color:#1a2035;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif">📥 บันทึกไฟล์ (.html)</button>
-        <button onclick="document.getElementById('ts-preview-modal').style.display='none'" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:Sarabun,sans-serif">✕ ปิด</button>
+        <button onclick="printTSNow()" style="background:#fff;color:#1a3a5c;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:USfix,Sarabun,sans-serif">🖨️ พิมพ์</button>
+        <button onclick="exportTSPdf()" style="background:#1a8a4a;color:#fff;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:USfix,Sarabun,sans-serif">📄 Export PDF</button>
+        <button onclick="doPrintTS()" style="background:#d4920e;color:#1a2035;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:USfix,Sarabun,sans-serif">📥 บันทึกไฟล์ (.html)</button>
+        <button onclick="document.getElementById('ts-preview-modal').style.display='none'" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:USfix,Sarabun,sans-serif">✕ ปิด</button>
       </div>
     </div>
     <!-- preview CSS override -->
@@ -532,7 +534,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
       #ts-preview-inner .att-outer::-webkit-scrollbar-thumb{background:#aab4c8;border-radius:4px}
     </style>
     <!-- preview content -->
-    <div id="ts-print-msg" style="display:none;background:#1a4a2e;color:#fff;padding:12px 20px;font-size:13px;font-family:Sarabun,sans-serif;line-height:1.7">
+    <div id="ts-print-msg" style="display:none;background:#1a4a2e;color:#fff;padding:12px 20px;font-size:13px;font-family:USfix,Sarabun,sans-serif;line-height:1.7">
       ✅ <strong>ดาวน์โหลดไฟล์สำเร็จแล้ว!</strong><br>
       <span style="font-size:12px">
         👉 ขั้นตอนพิมพ์: <strong>เปิดไฟล์ .html</strong> ที่โหลดมา →
@@ -553,7 +555,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
     <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:1rem">📋 ดึงชื่อจากงวดก่อนหน้า</div>
     <div class="fg" style="margin-bottom:.875rem">
       <label>เลือกงวดที่บันทึกไว้</label>
-      <select id="copy-src" style="padding:8px;border:1px solid var(--bord);border-radius:8px;font-size:13.5px;font-family:Sarabun,sans-serif;width:100%"></select>
+      <select id="copy-src" style="padding:8px;border:1px solid var(--bord);border-radius:8px;font-size:13.5px;font-family:USfix,Sarabun,sans-serif;width:100%"></select>
     </div>
     <div class="alert ai" style="font-size:12.5px">จะดึงเฉพาะ <strong>ชื่อพนักงาน</strong> มาเติม — ข้อมูลวันทำงานจะไม่ถูกนำมา</div>
     <div style="display:flex;gap:8px;margin-top:1rem">
@@ -667,8 +669,8 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
     <div class="ch">
       <div class="ct"><div class="ci">📊</div>DEBIT NOTE SUMMARY</div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <select id="sum-mon" onchange="buildSum()" style="padding:5px 9px;border-radius:8px;border:1px solid var(--bord);font-size:12.5px;font-family:'Sarabun',sans-serif"></select>
-        <select id="sum-plant" onchange="buildSum()" style="padding:5px 9px;border-radius:8px;border:1px solid var(--bord);font-size:12.5px;font-family:'Sarabun',sans-serif">
+        <select id="sum-mon" onchange="buildSum()" style="padding:5px 9px;border-radius:8px;border:1px solid var(--bord);font-size:12.5px;font-family:'USfix','Sarabun',sans-serif"></select>
+        <select id="sum-plant" onchange="buildSum()" style="padding:5px 9px;border-radius:8px;border:1px solid var(--bord);font-size:12.5px;font-family:'USfix','Sarabun',sans-serif">
           <option value="SLR">HOYA SLR</option>
           <option value="GMO">HOYA GMO</option>
           <option value="PO">HOYA PO</option>
@@ -828,7 +830,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
     <div class="g2" style="gap:.75rem;align-items:flex-end">
       <div class="fg">
         <label>เดือน/ปี (ตามวันที่ออก Invoice)</label>
-        <select id="tax-mon" onchange="onTaxMonChange()" style="padding:8px;border:1px solid var(--bord);border-radius:8px;font-size:13px;font-family:'Sarabun',sans-serif;width:100%"></select>
+        <select id="tax-mon" onchange="onTaxMonChange()" style="padding:8px;border:1px solid var(--bord);border-radius:8px;font-size:13px;font-family:'USfix','Sarabun',sans-serif;width:100%"></select>
       </div>
       <div class="fg">
         <label>วันที่ออกใบกำกับภาษี (ค่าเริ่มต้น วันที่ 25)</label>
@@ -1224,7 +1226,7 @@ function getLetterheadHTML(forPrint=false){
   const fs = forPrint ? '9pt' : '13px';
   const fsLg = forPrint ? '11pt' : '15px';
   const fsSm = forPrint ? '8pt' : '11.5px';
-  return `<div style="display:flex;align-items:center;gap:14px;padding-bottom:10px;margin-bottom:10px;border-bottom:2px solid #c8006a;font-family:'Sarabun',sans-serif">
+  return `<div style="display:flex;align-items:center;gap:14px;padding-bottom:10px;margin-bottom:10px;border-bottom:2px solid #c8006a;font-family:'USfix','Sarabun',sans-serif">
     <img src="${logoSrc}" style="${lhLogoStyle(logoSrc,forPrint)}">
     <div style="flex:1">
       <div style="font-size:${fsLg};font-weight:700;color:#c8006a;line-height:1.3">${CO.nameTh}</div>
@@ -2319,7 +2321,7 @@ function buildGrid(){
   const ds_full=new Date(ds).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
   const de_full=new Date(de).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
   const html=`
-  <div class="ts-grid-header" style="text-align:center;margin-bottom:12px;font-family:'Sarabun',sans-serif">
+  <div class="ts-grid-header" style="text-align:center;margin-bottom:12px;font-family:'USfix','Sarabun',sans-serif">
     <div style="font-size:20px;font-weight:700">HOYA OPTICS (THAILAND) LTD.</div>
     <div style="font-size:17px;font-weight:600">ใบบันทึกเวลาทำงานของพนักงาน CCS</div>
     <div style="font-size:14px;margin-top:4px">
@@ -3767,7 +3769,7 @@ function renderInvList(){
       ${conf?`<button class="btn bo bsm" onclick="unconfirmInv(${i.id})" title="กลับเป็นร่าง">↩ ร่าง</button>`:`<button class="btn bs bsm" onclick="confirmInv(${i.id})">✅ ยืนยัน</button>`}
       <button class="lf-del" onclick="delInv(${i.id})" title="ลบใบนี้">🗑️</button>`;
     return {pk:i.plant,grand:i.grand||0,html:`<tr${isCur?' class="lf-cur"':''}>
-    <td style="font-family:'Sarabun',sans-serif;font-size:12px;font-weight:600">${esc(i.no)}${i.type==='special'?' <span class="badge bg-gold">⭐ Special</span>':''}${isCur?' <span class="badge bg-green">📌 กำลังแก้ไข</span>':''}</td>
+    <td style="font-family:'USfix','Sarabun',sans-serif;font-size:12px;font-weight:600">${esc(i.no)}${i.type==='special'?' <span class="badge bg-gold">⭐ Special</span>':''}${isCur?' <span class="badge bg-green">📌 กำลังแก้ไข</span>':''}</td>
     <td><span class="badge bg-gold">${esc(CFG[i.plant]?.depts?.[i.dept]?.name||i.dept)}</span></td>
     <td style="white-space:nowrap">${st}${ed}</td>
     <td style="font-size:11.5px;white-space:nowrap">${esc(dmy(i.dt))}</td>
@@ -4000,7 +4002,7 @@ function buildSum(){
     invs.forEach(inv=>{
       tableRows+=`<tr>
         <td style="font-weight:700;color:var(--muted)">${rowNum++}</td>
-        <td style="font-family:'Sarabun',sans-serif;font-size:11.5px;word-break:break-word">${esc(inv.no)}</td>
+        <td style="font-family:'USfix','Sarabun',sans-serif;font-size:11.5px;word-break:break-word">${esc(inv.no)}</td>
         <td class="num">${fmt(inv.up)}</td><td class="num">${fmt(inv.vat)}</td>
         <td class="num" style="font-weight:700">${fmt(inv.grand)}</td>
       </tr>`;
@@ -4077,12 +4079,12 @@ function sumPrintDoc(){
     *{box-sizing:border-box;margin:0;padding:0}
     @page{size:A4 portrait;margin:0}
     @media print{body{padding:7mm 12mm 12mm}}
-    body{font-family:'Sarabun',sans-serif;font-size:10pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{font-family:'USfix','Sarabun',sans-serif;font-size:10pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     table{border-collapse:collapse;width:100%;font-size:9pt}
     th{background:#bfbfbf!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;
        padding:6px 4px;text-align:center;border:1px solid #888;font-weight:700}
     td{border:1px solid #ccc;padding:5px 4px;font-size:9pt}
-    td.num{text-align:right;font-family:Sarabun,sans-serif}
+    td.num{text-align:right;font-family:USfix,Sarabun,sans-serif}
     .tr-tot td{background:#bfbfbf!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:800}
     .tr-sub td{background:#e8e8e8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700}
     .sgrid{display:flex;gap:12px;margin-bottom:12px}
@@ -4760,7 +4762,7 @@ function buildTaxInvHTML(taxNo, taxDate, group, cust, invs, beforeVat, vat, gran
   const TD=(s,extra='')=>`<td style="${BS};padding:2.5pt 4pt;${extra}">${s}</td>`;
 
   return `<div style="
-      font-family:'Sarabun',sans-serif;
+      font-family:'USfix','Sarabun',sans-serif;
       font-size:10pt;
       color:#000;
       width:190mm;
@@ -5906,19 +5908,19 @@ function showTSPreview(){
   clone.querySelectorAll('input.dc-ot-in').forEach(inp=>{
     const sp=document.createElement('span');
     sp.textContent=inp.value||'';
-    sp.style.cssText='color:#c8060a;font-weight:700;font-size:9px;display:block;text-align:center;font-family:Sarabun,sans-serif';
+    sp.style.cssText='color:#c8060a;font-weight:700;font-size:9px;display:block;text-align:center;font-family:USfix,Sarabun,sans-serif';
     inp.parentNode.replaceChild(sp,inp);
   });
   clone.querySelectorAll('input.nm-in').forEach(inp=>{
     const sp=document.createElement('span');
     sp.textContent=inp.value||'';
-    sp.style.cssText='font-family:Sarabun,sans-serif;font-size:11px;display:block;width:100%';
+    sp.style.cssText='font-family:USfix,Sarabun,sans-serif;font-size:11px;display:block;width:100%';
     inp.parentNode.replaceChild(sp,inp);
   });
   clone.querySelectorAll('input.dc').forEach(inp=>{
     const sp=document.createElement('span');
     sp.textContent=inp.value||'';
-    sp.style.cssText='font-size:10px;display:block;text-align:center;font-family:Sarabun,sans-serif';
+    sp.style.cssText='font-size:10px;display:block;text-align:center;font-family:USfix,Sarabun,sans-serif';
     inp.parentNode.replaceChild(sp,inp);
   });
   clone.querySelectorAll('input').forEach(inp=>{
@@ -6081,13 +6083,13 @@ function tsPrintDoc(){
 *{box-sizing:border-box;margin:0;padding:0}
 @page{size:A4 landscape;margin:0}
 @media print{body{padding:6mm 5mm}}
-body{font-family:'Sarabun',sans-serif;font-size:8pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'USfix','Sarabun',sans-serif;font-size:8pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
 
 </style>
 </head>
 <body onload="setTimeout(function(){window.print();},800)">
-<div style="text-align:center;margin-bottom:8px;font-family:'Sarabun',sans-serif">
+<div style="text-align:center;margin-bottom:8px;font-family:'USfix','Sarabun',sans-serif">
   <div style="font-size:14pt;font-weight:700">HOYA OPTICS (THAILAND) LTD.</div>
   <div style="font-size:12pt;font-weight:600">ใบบันทึกเวลาทำงานของพนักงาน CCS</div>
   <div style="font-size:9.5pt;margin-top:3px"><strong>${esc(tsPlantTitle(plant))} — ${dName}</strong> | ประจำวันที่ ${fmtD(ds)} ถึง ${fmtD(de)}</div>
@@ -6147,7 +6149,7 @@ function showDocPreview(doc,title){
   if(!m){
     m=document.createElement('div'); m.id='doc-preview-modal'; m.className='no-print';
     m.style.cssText='position:fixed;inset:0;background:rgba(10,25,50,.55);z-index:2500;display:flex;align-items:center;justify-content:center;padding:16px';
-    const B='border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:Sarabun,sans-serif';
+    const B='border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:USfix,Sarabun,sans-serif';
     m.innerHTML=`<div style="background:#fff;border-radius:12px;width:min(1100px,100%);height:min(92vh,1000px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)">
       <div style="background:#1a3a5c;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <span id="doc-pv-title" style="font-size:15px;font-weight:700"></span>
@@ -6219,7 +6221,7 @@ async function confirmDraftsForSummary(action,allowView=true){
   btns.push({label:`✅ ยืนยันทั้ง ${drafts.length} ใบแล้ว${allowView?'ไปต่อ':action}`,value:'confirm',cls:'bp'});
   const v=await askChoice('✅ ยืนยัน Invoice ก่อน'+action,
     `${monthLabel(monKey)} มี Invoice ที่ยังเป็น <strong>ร่าง ${drafts.length} ใบ</strong> (รวม ${fmtNum(tot)} บาท):<br>
-     <div style="font-family:'Sarabun',sans-serif;font-size:12px;margin:6px 0 2px;max-height:140px;overflow:auto">${drafts.map(i=>esc(i.no)).join('<br>')}</div>
+     <div style="font-family:'USfix','Sarabun',sans-serif;font-size:12px;margin:6px 0 2px;max-height:140px;overflow:auto">${drafts.map(i=>esc(i.no)).join('<br>')}</div>
      (ยอดยังตามอัตราในตั้งค่า จนกว่าจะออกใบกำกับภาษี)`+(allowView?'':'<br><strong>ต้องยืนยันก่อนจึงจะ'+action+'ได้</strong>'),
     btns);
   if(v==='cancel') return false;
@@ -6664,7 +6666,7 @@ function showToast(msg){
   if(!t){
     t=document.createElement('div');
     t.id='fb-toast';
-    t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a3a5c;color:#fff;padding:10px 20px;border-radius:10px;font-family:Sarabun,sans-serif;font-size:13.5px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:opacity .3s;pointer-events:none';
+    t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a3a5c;color:#fff;padding:10px 20px;border-radius:10px;font-family:USfix,Sarabun,sans-serif;font-size:13.5px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:opacity .3s;pointer-events:none';
     document.body.appendChild(t);
   }
   t.textContent=msg; t.style.opacity='1';
@@ -7294,13 +7296,13 @@ function renderSpItems(){
       if(n.head) return `<tr style="border-bottom:1px solid var(--bord);background:#f6f9fd">
       <td style="padding:5px 8px;text-align:center;font-weight:700">${n.num}</td>
       <td style="padding:5px 8px"><input type="text" id="sp-desc-${i}" value="${esc(item.desc)}" placeholder="หัวข้อ เช่น ค่าบริการ"
-        style="${inp};font-weight:700;font-family:Sarabun,sans-serif" oninput="spSet(${i},'desc',this.value)"></td>
+        style="${inp};font-weight:700;font-family:USfix,Sarabun,sans-serif" oninput="spSet(${i},'desc',this.value)"></td>
       <td colspan="4" style="padding:5px 8px;font-size:11.5px;color:var(--muted)">หัวข้อ — ไม่มีจำนวน/ราคา (รายการด้านล่างคือรายละเอียด)</td>
       <td style="padding:5px 8px">${tools}</td></tr>`;
       return `<tr style="border-bottom:1px solid var(--bord)">
       <td style="padding:5px 8px;text-align:center">${n.num}</td>
       <td style="padding:5px 8px${n.sub?';padding-left:24px':''}"><input type="text" id="sp-desc-${i}" value="${esc(item.desc)}"
-        style="${inp};font-family:Sarabun,sans-serif" oninput="spSet(${i},'desc',this.value)"></td>
+        style="${inp};font-family:USfix,Sarabun,sans-serif" oninput="spSet(${i},'desc',this.value)"></td>
       <td style="padding:5px 8px"><input type="number" value="${item.qty}" min="0" step="0.01" style="${inp};text-align:center"
         oninput="spSet(${i},'qty',this.value)"></td>
       <td style="padding:5px 8px"><input type="text" value="${esc(item.unit)}" style="${inp};text-align:center"
@@ -7363,7 +7365,7 @@ function getSpInvHTML(forPrint=false){
     +`<tr><td style="height:40px;${cb};border-bottom:1px solid #555"></td><td style="${cb};border-bottom:1px solid #555"></td><td style="${cb};border-bottom:1px solid #555"></td><td style="${cb};border-bottom:1px solid #555"></td><td style="${cb};border-bottom:1px solid #555"></td></tr>`;
 
   return `
-  <div style="font-family:'Sarabun',sans-serif;max-width:800px;margin:0 auto;padding:20px">
+  <div style="font-family:'USfix','Sarabun',sans-serif;max-width:800px;margin:0 auto;padding:20px">
     ${lhHtml}
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">
       <div>
@@ -7425,7 +7427,7 @@ function spPrintDoc(){
   const css=`*{box-sizing:border-box;margin:0;padding:0}
   @page{size:A4 portrait;margin:0}
   @media print{body{padding:7mm 12mm 12mm}}
-  body{font-family:'Sarabun',sans-serif;font-size:10pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-family:'USfix','Sarabun',sans-serif;font-size:10pt;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table{width:100%;border-collapse:collapse}
   th{background:#1a3a5c!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   tr{page-break-inside:avoid}`;
