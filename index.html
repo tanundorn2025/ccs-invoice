@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-03c | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-03d | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -384,7 +384,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-03c</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-03d</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs">
@@ -3123,6 +3123,13 @@ function dashAlerts(mon){
   }));
   { const le=localStorage.getItem('last_export_at'), days=le?Math.floor((Date.now()-new Date(le))/864e5):null;
     if(S.invoices.length&&(days===null||days>30)) A.push({sev:'info',title:days===null?'ยังไม่เคย Export JSON เก็บไว้ในเครื่อง':`ไม่ได้ Export JSON มา ${days} วัน`,detail:'แนะนำ Export เก็บไว้ในคอมพิวเตอร์/ไดรฟ์เดือนละครั้ง (นอกเหนือจากสำรองอัตโนมัติ)',go:go('t4','ไป Export')}); }
+  try{ if(typeof G!=='undefined'){
+    const age=d=>Math.floor((new Date(todayISO())-new Date(d.date+'T00:00:00'))/864e5);
+    const qt=G.docs.filter(d=>d.type==='QT'&&d.status!=='cancelled'&&!gActiveDown(d.id).length&&age(d)>14);
+    if(qt.length) A.push({sev:'amber',title:`ใบเสนอราคายังไม่ได้วางบิล/ออกใบกำกับ ${qt.length} ใบ (เกิน 14 วัน)`,detail:qt.slice(0,5).map(d=>d.no+' '+(d.cust?.name||'')+' ('+age(d)+' วัน)').join(' · ')+' — ถ้าลูกค้าไม่ตกลง ให้กดยกเลิก',go:go('t10','ไปดู')});
+    const bl=G.docs.filter(d=>d.type==='BL'&&d.status!=='cancelled'&&!gActiveDown(d.id).some(x=>x.type==='TX')&&age(d)>30);
+    if(bl.length) A.push({sev:'amber',title:`ใบวางบิลยังไม่ได้ออกใบกำกับภาษี ${bl.length} ใบ (เกิน 30 วัน)`,detail:bl.slice(0,5).map(d=>d.no+' '+(d.cust?.name||'')+' · '+fmtNum(gTotals(d).grand)+' ฿ ('+age(d)+' วัน)').join(' · '),go:go('t10','ไปดู')});
+  } }catch(e){ console.warn(e); }
   if(!_db) A.push({sev:'info',title:'ยังไม่ได้เชื่อมต่อ Firebase',detail:'ข้อมูลอยู่ในเครื่องนี้เท่านั้น — เชื่อมต่อที่ ⚙️ ตั้งค่า เพื่อสำรองและใช้หลายเครื่อง',go:go('t4','ไปตั้งค่า')});
   const rank={red:0,amber:1,info:2}; return A.sort((a,b)=>rank[a.sev]-rank[b.sev]);
 }
@@ -7732,6 +7739,13 @@ function gDupNo(type,no,exceptId){
   return null;
 }
 function gDownstream(id){ return G.docs.filter(d=>(d.refs||[]).map(String).includes(String(id))); }
+function gActiveDown(id){ return gDownstream(id).filter(d=>d.status!=='cancelled'); }   // ใบปลายทางที่ยังใช้งาน → ล็อกใบนี้
+function gBlockMsg(d,what){
+  const dn=gActiveDown(d.id); if(!dn.length) return '';
+  return `${what}${GT[d.type].name} ${d.no} ไม่ได้ — ถูกอ้างอิงอยู่ใน:\n${dn.map(x=>'• '+GT[x.type].name+' '+x.no).join('\n')}\n\nต้องยกเลิกใบปลายทางก่อน (ลำดับ: ใบกำกับภาษี → ใบวางบิล → ใบเสนอราคา)`;
+}
+function gBlocked(d,what){ const m=gBlockMsg(d,what); if(!m) return false;
+  const dn=gActiveDown(d.id); if(confirm(m+'\n\nกด OK เพื่อเปิด '+GT[dn[0].type].name+' '+dn[0].no)) gOpen(dn[0].id); return true; }
 function gRefLabel(id){ const d=gDoc(id); return d?(GT[d.type].name+' '+d.no):'(ถูกลบ)'; }
 
 /* ---------- หน้าหลัก ---------- */
@@ -7847,13 +7861,13 @@ function gDocsHTML(type){
           <td style="font-size:12.5px">${esc(d.cust?.name||'')}</td>
           <td style="font-size:11.5px">${(d.refs||[]).map(r=>`<a href="#" onclick="gOpen('${r}');return false">↖ ${esc(gRefLabel(r))}</a>`).join('<br>')}${dn.length?(d.refs?.length?'<br>':'')+dn.map(x=>`<a href="#" onclick="gOpen('${x.id}');return false" style="color:var(--green)">↘ ${esc(GT[x.type].name+' '+x.no)}</a>`).join('<br>'):''}</td>
           <td class="num" style="font-weight:700;color:var(--navy)">${gF(t.grand)}${d.vat===false?' <span class="badge" style="background:#eef0f4;color:var(--muted)">ไม่มี VAT</span>':''}</td>
-          <td>${canc?`<span class="badge" style="background:#fdecea;color:#b42318" title="${esc(d.cancelReason||'')}">ยกเลิก</span>`:'<span class="badge bg-green">ออกแล้ว</span>'}</td>
+          <td>${canc?`<span class="badge" style="background:#fdecea;color:#b42318" title="${esc(d.cancelReason||'')}">ยกเลิก</span>${d.replacedBy&&gDoc(d.replacedBy)?`<div style="font-size:11px"><a href="#" onclick="gOpen('${d.replacedBy}');return false">→ แทนด้วย ${esc(gDoc(d.replacedBy).no)}</a></div>`:''}`:(dn.some(x=>x.status!=='cancelled')?'<span class="badge bg-navy" title="ถูกอ้างอิงแล้ว — แก้ได้เฉพาะหมายเหตุ">🔒 ใช้ต่อแล้ว</span>':'<span class="badge bg-green">ออกแล้ว</span>')}${d.printedAt&&!canc?' <span title="พิมพ์/Export แล้ว" style="font-size:12px">🖨️</span>':''}${d.replaces&&gDoc(d.replaces)?`<div style="font-size:11px;color:var(--muted)">↺ แทน ${esc(gDoc(d.replaces).no)}</div>`:''}</td>
           <td style="white-space:nowrap;text-align:right">
             <button class="btn bo bsm" onclick="gOpen('${d.id}')">${canc?'👁️ ดู':'✏️ เปิด'}</button>
             <button class="btn bo bsm" onclick="gPrint('${d.id}')" title="พิมพ์">🖨️</button>
             <button class="btn bo bsm" onclick="gPdf('${d.id}')" title="Export PDF">📄</button>
             ${canc?'':type==='QT'?`<button class="btn ba bsm" onclick="gNewFrom('BL','${d.id}')">→ วางบิล</button><button class="btn ba bsm" onclick="gNewFrom('TX','${d.id}')">→ ใบกำกับ</button>`:type==='BL'?`<button class="btn ba bsm" onclick="gNewFrom('TX','${d.id}')">→ ใบกำกับ</button>`:''}
-            ${type==='TX'?(canc?`<button class="lf-del" onclick="gDel('${d.id}')" title="ลบประวัติ (ข้อมูลทดสอบ)">🗑️</button>`:`<button class="btn bd bsm" onclick="gCancel('${d.id}')">ยกเลิก</button>`):`<button class="lf-del" onclick="gDel('${d.id}')" title="ลบ">🗑️</button>`}
+            ${canc?`<button class="lf-del" onclick="gDel('${d.id}')" title="ลบประวัติ (ข้อมูลทดสอบ)">🗑️</button>`:`<button class="btn bd bsm" onclick="gCancel('${d.id}')">ยกเลิก</button>${type!=='TX'&&!d.printedAt?`<button class="lf-del" onclick="gDel('${d.id}')" title="ลบ (ใบที่ยังไม่เคยพิมพ์)">🗑️</button>`:''}`}
           </td></tr>`; }).join('')}
     </tbody></table></div>`:lfEmpty(all.length?'ไม่พบเอกสารตามที่กรอง':'ยังไม่มี'+T.name)}`;
 }
@@ -7881,13 +7895,17 @@ function gNewFrom(type,srcId){
 function gRenderEditor(){
   const el=document.getElementById('g-editor'); if(!el||!gEdit) return;
   const d=gEdit, T=GT[d.type], ro=d.status==='cancelled', t=gTotals(d);
+  const dnA=d.id?gActiveDown(d.id):[], lock=!ro&&dnA.length>0;   // ถูกอ้างอิงแล้ว → แก้ได้เฉพาะหมายเหตุ
   const custOpts=G.cust.slice().sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true})).map(c=>`<option value="${esc((c.code?c.code+' · ':'')+c.name)}">`).join('');
   const upCands=G.docs.filter(x=>GUP[d.type].includes(x.type)&&x.status!=='cancelled'&&String(x.id)!==String(d.id)&&(!d.custId||String(x.custId)===String(d.custId))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const dup=gDupNo(d.type,d.no,d.id);
   el.innerHTML=`<div class="card" style="border:2px solid var(--navy2);margin-bottom:14px">
     <div class="ch"><div class="ct"><div class="ci">${T.ico}</div>${d.id?'แก้ไข':'สร้าง'}${T.name}${ro?' <span class="badge" style="background:#fdecea;color:#b42318">ยกเลิกแล้ว — ดูอย่างเดียว</span>':''}</div>
       <button class="btn bo bsm" onclick="gEdit=null;gRender()">✕ ปิด</button></div>
-    <fieldset ${ro?'disabled':''} style="border:0;padding:0;margin:0">
+    ${ro?`<div class="alert" style="background:#fdecea;color:#7a1a12;border-left:4px solid #d92d20;font-size:12.5px"><div>🚫 ยกเลิกเมื่อ ${d.cancelledAt?new Date(d.cancelledAt).toLocaleString('th-TH'):''}${d.cancelReason?' — เหตุผล: '+esc(d.cancelReason):''}${d.replacedBy&&gDoc(d.replacedBy)?` · ออกใบใหม่แทนแล้ว: <a href="#" onclick="gOpen('${d.replacedBy}');return false">${esc(gDoc(d.replacedBy).no)}</a>`:''}</div></div>`:''}
+    ${lock?`<div class="alert" style="background:#fff6e0;color:#6b4a00;border-left:4px solid #e0a800;font-size:12.5px"><div>🔒 ถูกอ้างอิงใน ${dnA.map(x=>`<a href="#" onclick="gOpen('${x.id}');return false">${esc(GT[x.type].name+' '+x.no)}</a>`).join(', ')} — แก้ได้เฉพาะหมายเหตุ · ถ้าต้องแก้รายการ/ยอด ให้ยกเลิกใบปลายทางก่อน</div></div>`:''}
+    ${d.replaces&&gDoc(d.replaces)?`<div style="font-size:12px;color:var(--muted);margin-bottom:6px">↺ ออกแทน ${esc(GT[d.type].name+' '+gDoc(d.replaces).no)} (ยกเลิกแล้ว)</div>`:''}
+    <fieldset ${ro||lock?'disabled':''} style="border:0;padding:0;margin:0">
     <div class="g4">
       <div class="fg"><label>เลขที่ ${d.noAuto?'<span style="color:var(--green);text-transform:none">(อัตโนมัติ)</span>':''}</label><input type="text" value="${esc(d.no)}" oninput="gEdit.no=this.value;gEdit.noAuto=false;gEdit._dirty=true" onchange="gRenderEditor()" style="${dup?'border-color:#dc2626;background:#fff1f1':''}">${dup?`<div style="color:#b42318;font-size:11.5px;margin-top:2px">⚠️ เลขที่ซ้ำกับ${dup.hoya?'ใบกำกับภาษี'+esc(dup.cust.name):'ใบ'}วันที่ ${dmy(dup.date)}${dup.status==='cancelled'?' (ยกเลิกแล้ว)':''}</div>`:''}</div>
       <div class="fg"><label>วันที่</label><input type="date" value="${esc(d.date)}" onchange="gEdit.date=this.value;if(gEdit.noAuto&&gEdit.type!=='TX')gEdit.no=gAutoNo(gEdit.type,this.value,gEdit.id);gEdit._dirty=true;gRenderEditor()"></div>
@@ -7913,7 +7931,7 @@ function gRenderEditor(){
     </tbody></table></div>
     <button class="btn bo bsm" style="margin-top:6px" onclick="gEdit.items.push({desc:'',detail:'',qty:'',unit:'',price:'',amount:''});gEdit._dirty=true;gRenderEditor()">＋ เพิ่มรายการ</button>
     <div class="g2" style="margin-top:.8rem;align-items:start">
-      <div class="fg"><label>หมายเหตุ</label><textarea rows="3" oninput="gEdit.note=this.value;gEdit._dirty=true">${esc(d.note||'')}</textarea></div>
+      <div class="fg"><label>หมายเหตุ</label><textarea rows="3" ${lock?'disabled style="display:none"':''} oninput="gEdit.note=this.value;gEdit._dirty=true">${esc(d.note||'')}</textarea>${lock?'<div style="font-size:12px;color:var(--muted)">(แก้หมายเหตุได้ด้านล่าง)</div>':''}</div>
       <div style="font-size:14px;line-height:2;padding:4px 10px;background:var(--surf2);border-radius:var(--r)">
         <label style="display:flex;gap:6px;align-items:center;text-transform:none;font-size:13px;color:var(--txt)"><input type="checkbox" ${d.vat!==false?'checked':''} onchange="gEdit.vat=this.checked;gEdit._dirty=true;gRenderEditor()" style="width:auto"> คิดภาษีมูลค่าเพิ่ม 7%</label>
         <div style="display:flex;justify-content:space-between"><span>รวมเงิน</span><b>${gF(t.up)}</b></div>
@@ -7922,9 +7940,11 @@ function gRenderEditor(){
         <div style="font-size:12px;color:var(--muted)">( ${esc(thaiBahtText(t.grand))} )</div>
       </div></div>
     </fieldset>
+    ${lock?`<div class="fg" style="margin-top:.6rem"><label>หมายเหตุ (แก้ได้)</label><textarea rows="3" oninput="gEdit.note=this.value;gEdit._dirty=true">${esc(d.note||'')}</textarea></div>`:''}
     <div class="brow">${ro?'':`<button class="btn bs" onclick="gSave()">💾 บันทึก${T.name}</button>`}
       <button class="btn bp" onclick="gSave(true,'print')">🖨️ ${ro?'':'บันทึก + '}พิมพ์</button><button class="btn bp" onclick="gSave(true,'pdf')">📄 ${ro?'':'บันทึก + '}PDF</button>
       ${d.id&&!ro&&d.type!=='TX'?`<button class="btn ba" onclick="gSave(true,'${d.type==='QT'?'BL':'TX'}')">→ ${d.type==='QT'?'สร้างใบวางบิล':'ออกใบกำกับภาษี'}จากใบนี้</button>`:''}
+      ${d.id&&!ro?`<span style="flex:1"></span><button class="btn bo" onclick="gReplace('${d.id}')" title="ยกเลิกใบนี้แล้วสร้างใบใหม่ที่คัดลอกข้อมูลมาให้แก้">↺ ยกเลิกและออกใบใหม่แทน</button><button class="btn bd" onclick="gCancel('${d.id}')">🚫 ยกเลิก</button>`:''}
     </div></div>`;
   try{ enhanceDateInputs(el); }catch(e){}
 }
@@ -7956,12 +7976,14 @@ function gSave(andThen,what){
   const dup=gDupNo(d.type,d.no,d.id);
   if(dup){ alert(`⚠️ เลขที่ ${d.no} ซ้ำกับ${GT[d.type].name}วันที่ ${dmy(dup.date)} (${dup.cust?.name||''})${dup.status==='cancelled'?' ที่ยกเลิกแล้ว':''}\nกรุณาเปลี่ยนเลขที่`); return; }
   const isNew=!d.id;
+  if(!isNew&&gActiveDown(d.id).length){ const o=gDoc(d.id); if(o&&(JSON.stringify(o.items)!==JSON.stringify(d.items)||o.vat!==d.vat||String(o.custId)!==String(d.custId))){ alert(gBlockMsg(o,'แก้รายการ/ยอดของ')); return; } }
   if(isNew&&d.type==='TX'&&!confirm(`ออกใบกำกับภาษี ${d.no} ให้ ${d.cust.name}\nยอดรวม ${gF(gTotals(d).grand)} บาท ?`)) return;
   if(isNew) d.id=d.type.toLowerCase()+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const t=gTotals(d); Object.assign(d,t);
   const rec=JSON.parse(JSON.stringify(d)); delete rec._dirty; delete rec.noAuto; rec.updatedAt=gNow(); if(isNew) rec.createdAt=rec.updatedAt;
   const i=G.docs.findIndex(x=>String(x.id)===String(rec.id)); if(i>=0) G.docs[i]=rec; else G.docs.push(rec);
   if(rec.type==='TX'){ const n=parseInt((String(rec.no).match(/(\d+)$/)||[])[1])||0; if(String(rec.no).startsWith((G.cfg.txPrefix||'CS')+' ')&&n>=(+G.cfg.txNext||1)){ G.cfg.txNext=n+1; gDbCfg(); } }
+  if(isNew&&rec.replaces){ const o=gDoc(rec.replaces); if(o){ o.replacedBy=rec.id; o.updatedAt=gNow(); gDb('g_docs',o); } }
   gPersist(); gDb('g_docs',rec);
   gEdit=JSON.parse(JSON.stringify(rec)); gMon=(rec.date||'').slice(0,7);
   showToast('💾 บันทึก'+GT[rec.type].name+' '+rec.no+' แล้ว');
@@ -7970,18 +7992,35 @@ function gSave(andThen,what){
 }
 function gDel(id){
   const d=gDoc(id); if(!d) return; const dn=gDownstream(id);
+  if(gBlocked(d,'ลบ')) return;
   if(d.type==='TX'&&d.status!=='cancelled'){ alert('ใบกำกับภาษีที่ออกแล้วลบไม่ได้ — ใช้ “ยกเลิก”'); return; }
+  if(d.status!=='cancelled'&&d.printedAt){ if(confirm(`${GT[d.type].name} ${d.no} เคยพิมพ์/Export แล้ว (${new Date(d.printedAt).toLocaleString('th-TH')}) — ควรใช้ “ยกเลิก” เพื่อเก็บประวัติไว้\n\nกด OK เพื่อยกเลิกแทนการลบ`)) gCancel(id); return; }
   const msg=d.type==='TX'?`ลบประวัติใบกำกับภาษี ${d.no} ที่ยกเลิกแล้ว?\n(ทำเฉพาะใบทดสอบที่ยังไม่เคยพิมพ์/ส่งลูกค้า)`:`ลบ${GT[d.type].name} ${d.no} (${d.cust?.name||''} · ${gF(gTotals(d).grand)} บาท)?`+(dn.length?`\n\n⚠️ ถูกอ้างอิงใน: ${dn.map(x=>GT[x.type].name+' '+x.no).join(', ')}`:'')+'\n\nลบแล้วกู้คืนไม่ได้ (ยกเว้นจากสำรองอัตโนมัติ)';
   if(!confirm(msg)) return;
   G.docs=G.docs.filter(x=>x!==d); if(gEdit&&String(gEdit.id)===String(id)) gEdit=null;
   gPersist(); gDbDel('g_docs',id); gRender(); showToast('🗑️ ลบแล้ว');
 }
-function gCancel(id){
-  const d=gDoc(id); if(!d) return;
-  const r=prompt(`ยกเลิกใบกำกับภาษี ${d.no} (${d.cust?.name||''})\nเลขที่นี้จะไม่ถูกใช้ซ้ำ — ระบุเหตุผล:`,''); if(r===null) return;
+function gCancel(id,reason){
+  const d=gDoc(id); if(!d||d.status==='cancelled') return false;
+  if(gBlocked(d,'ยกเลิก')) return false;
+  const r=reason!=null?reason:prompt(`ยกเลิก${GT[d.type].name} ${d.no} (${d.cust?.name||''})\nใบจะยังอยู่ (มีลายน้ำ “ยกเลิก”) และเลขที่นี้จะไม่ถูกใช้ซ้ำ — ระบุเหตุผล:`,''); if(r===null) return false;
   d.status='cancelled'; d.cancelReason=r; d.cancelledAt=gNow(); d.updatedAt=gNow();
   if(gEdit&&String(gEdit.id)===String(id)) gEdit=JSON.parse(JSON.stringify(d));
   gPersist(); gDb('g_docs',d); gRender(); showToast('🚫 ยกเลิก '+d.no+' แล้ว');
+  return true;
+}
+/* ยกเลิกและออกใบใหม่แทน: คัดลอกลูกค้า/รายการ/อ้างอิง → เลขที่ใหม่ */
+function gReplace(id){
+  const d=gDoc(id); if(!d) return;
+  if(gBlocked(d,'ยกเลิก')) return;
+  if(gEdit&&gEdit._dirty&&String(gEdit.id)===String(id)&&!confirm('ทิ้งการแก้ไขที่ยังไม่บันทึกของใบนี้?')) return;
+  const r=prompt(`ยกเลิก${GT[d.type].name} ${d.no} แล้วออกใบใหม่แทน\nระบุเหตุผล (เช่น แก้ยอด / แก้รายการ):`,''); if(r===null) return;
+  if(!gCancel(id,r)) return;
+  const n=gBlank(d.type); Object.assign(n,{custId:d.custId,cust:{...d.cust},items:JSON.parse(JSON.stringify(d.items||[])),vat:d.vat!==false,refs:[...(d.refs||[])],replaces:String(d.id),
+    note:('ออกแทน'+GT[d.type].name+'เลขที่ '+d.no+(d.note?'\n'+String(d.note).replace(/^ออกแทน.*\n?/,''):'')).trim(),_dirty:true});
+  gEdit=n; gView=d.type; gRender();
+  setTimeout(()=>document.getElementById('g-editor')?.scrollIntoView({behavior:'smooth',block:'start'}),50);
+  showToast('↺ ยกเลิก '+d.no+' แล้ว — แก้ไขใบใหม่แล้วกดบันทึก');
 }
 
 /* ---------- พิมพ์ / PDF ---------- */
@@ -8011,7 +8050,8 @@ function gDocHTML(d){
   td.c{text-align:center}td.n{text-align:right;white-space:nowrap}td.sub{padding-left:16pt;font-size:10pt}
   .tot td{border:1px solid #000;font-weight:700}.words{background:#fcd5b4;text-align:center;font-weight:700;padding:4pt;border:1px solid #000;border-top:0}
   .sig{display:flex;justify-content:space-between;margin-top:22pt;text-align:center}.sig>div{width:44%}.sl{border-bottom:1px dotted #000;height:42pt;display:flex;align-items:flex-end;justify-content:center}`;
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(T.name)} ${esc(d.no)}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>${css}@page{size:A4 portrait;margin:0}@media print{body{padding:8mm 12mm 10mm}}</style></head><body><div class="pg">
+  const wm=d.status==='cancelled'?'<div style="position:fixed;top:38%;left:0;right:0;text-align:center;font-size:64pt;color:rgba(200,0,0,.22);transform:rotate(-25deg);font-weight:700;z-index:9">ยกเลิก</div>':'';
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(T.name)} ${esc(d.no)}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>${css}@page{size:A4 portrait;margin:0}@media print{body{padding:8mm 12mm 10mm}}</style></head><body>${wm}<div class="pg">
     <div class="lh">${logo}<div><div class="n">${esc(CO.nameTh)}</div><div class="a">${esc(CO.addr)}</div><div class="a">โทร. ${esc(CO.tel)}${CO.fax?' &nbsp;โทรสาร '+esc(CO.fax):''} &nbsp; Email : ${esc(String(CO.email||'').toLowerCase())}</div><div class="a">เลขประจำตัวผู้เสียภาษี ${esc(CO.tax||'-')}</div></div></div>
     <div class="tt"><b>${T.name==='ใบกำกับภาษี'?'ใบกำกับภาษี':T.name}</b><span>${T.en}</span></div>
     <div class="box"><div class="l"><div><span class="k">เรียน/Attention :</span> ${esc(c.name||'')}</div>
@@ -8045,8 +8085,9 @@ function gTaxHTML(d){
 }
 function gPrintDoc(id){ const d=gDoc(id); if(!d) return null;
   return d.type==='TX'?{html:gTaxHTML(d),name:'ใบกำกับภาษี '+d.no,orient:'portrait',margin:[0,0,0,0]}:{html:gDocHTML(d),name:GT[d.type].name+' '+d.no,orient:'portrait',margin:[8,12,10,12]}; }
-function gPrint(id){ const p=gPrintDoc(id); if(p) printDocNow(p); }
-function gPdf(id){ const p=gPrintDoc(id); if(p) exportPDF(p); }
+function gMarkPrinted(id){ const d=gDoc(id); if(!d||d.printedAt) return; d.printedAt=gNow(); d.updatedAt=d.printedAt; gPersist(); gDb('g_docs',d); }
+function gPrint(id){ const p=gPrintDoc(id); if(p){ printDocNow(p); gMarkPrinted(id); } }
+function gPdf(id){ const p=gPrintDoc(id); if(p){ exportPDF(p); gMarkPrinted(id); } }
 setTimeout(()=>{ gDbLoad().catch(e=>console.warn(e)); },6000);   // เผื่อ dbLoad ตอนเปิดแอปทำงานก่อนโมดูลนี้โหลด
 
 </script>
