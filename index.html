@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-03d | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-03f | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -384,7 +384,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-03d</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-03f</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs">
@@ -3119,7 +3119,7 @@ function dashAlerts(mon){
     const rows=iss.filter(t=>(t.date||'').startsWith(m)&&payGroup(t.plant)===g); if(!rows.length) return;
     const exp=r2(rows.reduce((s,t)=>s+reconAmt(t).pay,0)), a=RECON[m+'|'+g];
     if(!a) A.push({sev:'info',title:`ยังไม่ได้กรอกยอดโอน กลุ่ม ${g} รอบ ${monthLabel(m)}`,detail:'ยอดที่ควรได้ '+fmtNum(exp)+' ฿',go:go('t8','ไปกระทบยอด')});
-    else if(Math.abs(a.v-exp)>=0.005) A.push({sev:'red',title:`ยอดโอนไม่ตรง กลุ่ม ${g} รอบ ${monthLabel(m)}`,detail:`ควรได้ ${fmtNum(exp)} · โอนมา ${fmtNum(a.v)} · ต่าง ${fmtNum(r2(a.v-exp))} ฿`,go:go('t8','ไปตรวจ')});
+    else if(!recOk(a,exp)) A.push({sev:'red',title:`ยอดโอนไม่ตรง กลุ่ม ${g} รอบ ${monthLabel(m)}`,detail:`ควรได้ ${fmtNum(exp)} · โอนมา ${fmtNum(a.v)} · ต่าง ${fmtNum(r2(a.v-exp))} ฿`,go:go('t8','ไปตรวจ')});
   }));
   { const le=localStorage.getItem('last_export_at'), days=le?Math.floor((Date.now()-new Date(le))/864e5):null;
     if(S.invoices.length&&(days===null||days>30)) A.push({sev:'info',title:days===null?'ยังไม่เคย Export JSON เก็บไว้ในเครื่อง':`ไม่ได้ Export JSON มา ${days} วัน`,detail:'แนะนำ Export เก็บไว้ในคอมพิวเตอร์/ไดรฟ์เดือนละครั้ง (นอกเหนือจากสำรองอัตโนมัติ)',go:go('t4','ไป Export')}); }
@@ -3151,7 +3151,7 @@ function renderDash(){
   const tax=S.taxInvoices.filter(t=>t.status!=='cancelled'&&(t.date||'').startsWith(mon));
   const q=taxQueue().filter(k=>!taxHold(qMon(k),skPlant(qSk(k))));
   const otMin=Object.values(A.ot).reduce((s,x)=>s+x,0), otPrev=Object.values(P.ot).reduce((s,x)=>s+x,0);
-  const rc=[1,2].map(g=>{ const rows=tax.filter(t=>payGroup(t.plant)===g); if(!rows.length) return null; const exp=r2(rows.reduce((s,t)=>s+reconAmt(t).pay,0)), a=RECON[mon+'|'+g]; return {g,exp,ok:a&&Math.abs(a.v-exp)<0.005,has:!!a}; }).filter(Boolean);
+  const rc=[1,2].map(g=>{ const rows=tax.filter(t=>payGroup(t.plant)===g); if(!rows.length) return null; const exp=r2(rows.reduce((s,t)=>s+reconAmt(t).pay,0)), a=RECON[mon+'|'+g]; return {g,exp,ok:recOk(a,exp),has:!!a}; }).filter(Boolean);
   document.getElementById('db-kpi').innerHTML=`
     <div class="db-k"><div class="l">💰 Grand Total (Invoice ทั้งหมด)</div><div class="v">${fmtNum(A.grand)}</div>${chg(A.grand,P.grand)}</div>
     <div class="db-k"><div class="l">Up Total / VAT 7%</div><div class="v" style="font-size:17px">${fmtNum(A.up)}</div><span class="s">VAT ${fmtNum(A.vat)}${A.sp?` · Special ${fmtNum(A.sp)}`:''}</span></div>
@@ -4450,9 +4450,11 @@ function taxPendingSummary(){
 function refreshTaxBadge(){
   clearTimeout(window._dashT); window._dashT=setTimeout(()=>{ try{ refreshDashBadge(); if(document.getElementById('t9')?.classList.contains('on')) renderDash(); }catch(e){console.warn(e);} },400);
   const el=document.getElementById('tax-badge'); if(!el) return;
-  const n=taxPending().filter(i=>!taxHold((i.dt||'').slice(0,7),i.plant)).length;
+  // นับเป็น "ชุด" ตามคิว (1 ชุด = ใบกำกับภาษี 1 ใบ) ไม่ใช่จำนวน Invoice
+  const nInv=taxPending().filter(i=>!taxHold((i.dt||'').slice(0,7),i.plant)).length;
+  let n=0; try{ n=taxQueue().length; }catch(e){ n=nInv; }
   el.textContent=n; el.style.display=n?'':'none';
-  el.title=n?`มี Invoice ${n} ใบที่ยังไม่ได้ออกใบกำกับภาษี`:'';
+  el.title=n?`รอออกใบกำกับภาษี ${n} ชุด (${n} ใบ) — รวม Invoice ${nInv} ใบ`:'';
 }
 function renderTaxPending(){
   const el=document.getElementById('tax-pending'); if(!el) return;
@@ -6816,9 +6818,23 @@ function setRecWht(id,v){
   const rec=S.taxInvoices.find(t=>String(t.id)===String(id)); if(!rec) return;
   rec.wht=parseInt(v); persistLocal(); dbSaveTax(rec); renderRecon();
 }
+/* ยอมรับส่วนต่าง (เช่น ค่าธรรมเนียมโอน) — ผูกกับยอดต่างตอนกด ถ้ายอดเปลี่ยนภายหลัง จะกลับมาเตือนอีก */
+function recAccepted(a,diff){ return !!(a&&a.ack&&Math.abs((+a.ack.diff)-diff)<0.005); }
+function recOk(a,exp){ if(!a) return false; const d=r2(a.v-exp); return Math.abs(d)<0.005||recAccepted(a,d); }
+function acceptRecDiff(mon,g,diff){
+  const k=mon+'|'+g, a=RECON[k]; if(!a) return;
+  const n=prompt(`ยอมรับส่วนต่าง ${diff>0?'+':''}${fmtNum(diff)} บาท (โอนมา${diff>0?'เกิน':'ขาด'})\nระบุเหตุผล:`,diff<0?'ค่าธรรมเนียมโอน':'');
+  if(n===null) return;
+  RECON[k]={...a,ack:{diff,note:n.trim(),at:new Date().toISOString()},at:new Date().toISOString()};
+  saveRecon(); renderRecon(); try{refreshDashBadge();}catch(e){}
+}
+function unacceptRecDiff(mon,g){
+  const k=mon+'|'+g, a=RECON[k]; if(!a||!confirm('ยกเลิกการยอมรับส่วนต่างนี้?')) return;
+  const b={...a}; delete b.ack; b.at=new Date().toISOString(); RECON[k]=b; saveRecon(); renderRecon(); try{refreshDashBadge();}catch(e){}
+}
 function setRecAct(mon,g,v){
   const k=mon+'|'+g, n=parseFloat(String(v).replace(/,/g,''));
-  if(isNaN(n)) delete RECON[k]; else RECON[k]={v:r2(n),at:new Date().toISOString()};
+  if(isNaN(n)) delete RECON[k]; else RECON[k]={v:r2(n),at:new Date().toISOString(),...(RECON[k]?.ack?{ack:RECON[k].ack}:{})};
   saveRecon(); renderRecon();
 }
 function renderRecon(){
@@ -6844,12 +6860,14 @@ function renderRecon(){
     const a=RECON[mon+'|'+g], act=a?a.v:null, diff=act==null?null:r2(act-sPay), ok=diff!=null&&Math.abs(diff)<0.005;
     return `<div style="border:1px solid var(--bord);border-radius:var(--r);padding:10px 12px;margin-bottom:12px">
       <div style="font-weight:700;color:var(--navy);margin-bottom:6px">${title}</div>
-      ${rows?`<div style="overflow-x:auto"><table class="dt"><thead><tr><th>เลขที่ใบกำกับภาษี</th><th>โรงงาน / ชุด</th><th>วันที่</th><th ${th}>มูลค่าสินค้า</th><th ${th}>VAT 7%</th><th ${th}>หัก ณ ที่จ่าย</th><th ${th}>จำนวนที่หัก</th><th ${th}>ยอดโอนที่ควรได้</th></tr></thead><tbody>${tr}
+      ${rows.length?`<div style="overflow-x:auto"><table class="dt"><thead><tr><th>เลขที่ใบกำกับภาษี</th><th>โรงงาน / ชุด</th><th>วันที่</th><th ${th}>มูลค่าสินค้า</th><th ${th}>VAT 7%</th><th ${th}>หัก ณ ที่จ่าย</th><th ${th}>จำนวนที่หัก</th><th ${th}>ยอดโอนที่ควรได้</th></tr></thead><tbody>${tr}
         <tr style="background:var(--surf2);font-weight:700"><td colspan="3">รวม ${rows.length} ใบ</td><td class="num">${fmtNum(sUp)}</td><td class="num">${fmtNum(sVat)}</td><td></td><td class="num">${fmtNum(sW)}</td><td class="num" style="color:var(--navy)">${fmtNum(sPay)}</td></tr></tbody></table></div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px">
         <label style="font-weight:600">ยอดที่โอนมาจริง (฿)</label>
         <input type="text" inputmode="decimal" value="${act==null?'':act}" placeholder="กรอกยอดจาก Statement" onchange="setRecAct('${mon}',${g},this.value)" style="padding:6px 8px;border:1px solid var(--bord);border-radius:6px;width:170px;text-align:right">
-        ${act==null?'<span style="color:var(--muted)">ยังไม่ได้กรอก</span>':ok?'<span class="badge bg-green">✅ ตรงกัน</span>':`<span class="badge" style="background:#fde8e8;color:#9b1c1c">❌ ไม่ตรง ต่าง ${diff>0?'+':''}${fmtNum(diff)} (โอนมา${diff>0?'เกิน':'ขาด'})</span>`}
+        ${act==null?'<span style="color:var(--muted)">ยังไม่ได้กรอก</span>':ok?'<span class="badge bg-green">✅ ตรงกัน</span>'
+          :recAccepted(a,diff)?`<span class="badge" style="background:#e8f6ee;color:#1a7f43">✅ ยอมรับส่วนต่าง ${diff>0?'+':''}${fmtNum(diff)}${a.ack.note?' — '+esc(a.ack.note):''}</span> <a href="#" style="font-size:12px;color:var(--muted)" onclick="unacceptRecDiff('${mon}',${g});return false">ยกเลิกการยอมรับ</a>`
+          :`<span class="badge" style="background:#fde8e8;color:#9b1c1c">❌ ไม่ตรง ต่าง ${diff>0?'+':''}${fmtNum(diff)} (โอนมา${diff>0?'เกิน':'ขาด'})</span> <button class="btn bo bsm" onclick="acceptRecDiff('${mon}',${g},${diff})" title="เช่น ค่าธรรมเนียมโอน — จะไม่เตือนใน Dashboard">✔ ยอมรับส่วนต่าง</button>`}
       </div>`:'<p style="color:var(--light);font-size:13px;margin:0">ไม่มีใบกำกับภาษีของกลุ่มนี้ในรอบนี้</p>'}
     </div>`;
   };
