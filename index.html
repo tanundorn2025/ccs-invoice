@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-02f | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-03a | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -384,7 +384,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-02f</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-03a</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs">
@@ -395,6 +395,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
   <button class="tb" onclick="sw('t5',this)">⭐ Special Invoice</button>
   <button class="tb" onclick="sw('t6',this)">🧾 ใบกำกับภาษี<span id="tax-badge" class="tax-badge" style="display:none"></span></button>
   <button class="tb" onclick="sw('t8',this)">🏦 กระทบยอด</button>
+  <button class="tb" onclick="sw('t10',this)">🧾 ลูกค้าทั่วไป</button>
   <button class="tb" onclick="sw('t4',this)">⚙️ ตั้งค่า</button>
 </nav>
 
@@ -796,6 +797,21 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
     <div class="card" style="flex:2 1 560px"><div class="ch"><div class="ct"><div class="ci">📊</div>ยอดขาย 12 เดือนล่าสุด (Grand Total)</div><span style="font-size:12px;color:var(--muted)">คลิกแท่งเพื่อดูเดือนนั้น</span></div><div id="db-trend"></div></div>
   </div>
   <div class="card"><div class="ch"><div class="ct"><div class="ci">🏭</div>แยกตามโรงงาน</div><span id="db-plant-sub" style="font-size:12px;color:var(--muted)"></span></div><div id="db-plants"></div></div>
+</div>
+
+<div id="t10" class="panel">
+  <div class="card">
+    <div class="ch"><div class="ct"><div class="ci">🧾</div>ลูกค้าทั่วไป — ใบเสนอราคา · ใบวางบิล · ใบกำกับภาษี</div>
+      <span style="font-size:12px;color:var(--muted)">แยกจากชุด HOYA ทั้งหมด (ลูกค้า เลขที่ และรายการไม่ปนกัน)</span></div>
+    <div class="alert ai" style="font-size:12.5px"><div>💡 ขั้นตอน: <b>📝 ใบเสนอราคา (QT)</b> → <b>📨 ใบวางบิล (CCS)</b> → <b>🧾 ใบกำกับภาษี</b> — แต่ละใบ “อ้างอิง + ดึงรายการ” จากใบก่อนหน้าได้ (หรือสร้างเดี่ยว ๆ ก็ได้) · เลขที่รันอัตโนมัติ แก้ได้ และเตือนถ้าซ้ำ</div></div>
+    <nav id="g-subnav" style="display:flex;gap:4px;border-bottom:1px solid var(--bord);margin-bottom:12px;flex-wrap:wrap">
+      <button class="tb" data-v="CUST" onclick="gSw('CUST')">👥 ลูกค้า</button>
+      <button class="tb" data-v="QT" onclick="gSw('QT')">📝 ใบเสนอราคา</button>
+      <button class="tb" data-v="BL" onclick="gSw('BL')">📨 ใบวางบิล</button>
+      <button class="tb" data-v="TX" onclick="gSw('TX')">🧾 ใบกำกับภาษี</button>
+    </nav>
+    <div id="g-body"></div>
+  </div>
 </div>
 
 <div id="t8" class="panel">
@@ -1458,7 +1474,7 @@ function loadLocalData(){
 /* ===================== สำรองอัตโนมัติ ===================== */
 function backupPayload(){
   return {app:'ccs-invoice',version:2,exportedAt:new Date().toISOString(),
-    timesheets:S.timesheets,invoices:S.invoices,taxInvoices:S.taxInvoices,settings:settingsPayload(),taxCounter:TAX_INV_COUNTER,recon:RECON};
+    timesheets:S.timesheets,invoices:S.invoices,taxInvoices:S.taxInvoices,settings:settingsPayload(),taxCounter:TAX_INV_COUNTER,recon:RECON,general:(typeof G!=='undefined'?G:null)};
 }
 function bkCounts(d){ return {ts:(d.timesheets||[]).length,inv:(d.invoices||[]).length,tax:(d.taxInvoices||[]).length}; }
 function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open('ccs_backup',1); r.onupgradeneeded=()=>r.result.createObjectStore('snaps'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
@@ -1520,6 +1536,7 @@ async function restoreBackup(src,id){
   S.timesheets=(d.timesheets||[]).map(normTS); S.invoices=(d.invoices||[]).map(normInv); S.taxInvoices=d.taxInvoices||[];
   if(d.settings) applySettings(d.settings);
   if(d.recon){ RECON=d.recon; try{localStorage.setItem('ccs_recon',JSON.stringify(RECON));}catch(e){} }
+  if(d.general&&typeof G!=='undefined'){ G=d.general; gPersist(); if(_db){ (G.cust||[]).forEach(c=>gDb('g_customers',c)); (G.docs||[]).forEach(x=>gDb('g_docs',x)); gDbCfg(); } }
   if(+d.taxCounter>TAX_INV_COUNTER){TAX_INV_COUNTER=+d.taxCounter;localStorage.setItem('tax_inv_counter',TAX_INV_COUNTER);}
   saveSettingsLocal(); persistLocal(); refreshUIAfterData();
   showToast('✅ กู้คืนข้อมูลวันที่ '+dmy(id.slice(0,10))+' แล้ว');
@@ -1911,6 +1928,7 @@ function sw(id,btn,force){
   if(id==='t6'){ initTaxMonDropdown(); genTaxInvoices(); }
   if(id==='t8') renderRecon();
   if(id==='t9') renderDash();
+  if(id==='t10') gRender();
   if(id==='t4') renderBackupList();
   // ซ่อน/แสดง zoom slider ตาม tab
   const zf=document.getElementById('ts-zoom-fixed');
@@ -4992,7 +5010,8 @@ function tiLogoImg(src){
 }
 
 /* ── ใบกำกับภาษี / บิลเงินสด : จัดหน้าตามต้นฉบับ (A4, หน่วย mm) ── */
-function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon){
+function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon,opt){
+  opt=opt||{};
   const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const fmt=n=>(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const dt=new Date(taxDate||new Date());
@@ -5004,7 +5023,9 @@ function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon){
     ?tiLogoImg(CO.logoData)
     :'<svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><ellipse cx="50" cy="48" rx="45" ry="41" fill="none" stroke="#d6249f" stroke-width="9" stroke-dasharray="185 90" transform="rotate(-35 50 48)"/><text x="50" y="60" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="33" font-weight="900" fill="#17c3c3" stroke="#d6249f" stroke-width="1.3">CCS</text></svg>';
 
-  const rows=(invs||[]).map((inv,i)=>({no:String(i+1),desc:(inv.no||'—')+' '+(inv.svc||(inv.type==='special'?(inv.title||'SPECIAL SERVICE'):'CLEANING SERVICE FEE.')),amt:fmt(invAmt(inv).up)}));
+  // opt.rows (ลูกค้าทั่วไป): [{desc,qty,price,amt,sub}] — แถวรายละเอียด (sub) ไม่มีลำดับ/จำนวนเงิน
+  let _n=0;
+  const rows=opt.rows?opt.rows.map(r=>({no:r.sub?'':String(++_n),desc:r.desc,qty:r.qty||'',price:r.price||'',amt:r.sub?'':r.amt})):(invs||[]).map((inv,i)=>({no:String(i+1),desc:(inv.no||'—')+' '+(inv.svc||(inv.type==='special'?(inv.title||'SPECIAL SERVICE'):'CLEANING SERVICE FEE.')),amt:fmt(invAmt(inv).up)}));
   const n=Math.max(rows.length,13);
   const col=(cls,get)=>{let h='';for(let i=0;i<n;i++) h+='<div class="ti-r '+cls+'">'+(rows[i]?get(rows[i]):'')+'</div>';return h;};
   // รายการยาว (เลขที่ Invoice รูปแบบใหม่) → ย่อขนาดตัวอักษรให้พอดีช่อง แทนการดันช่องจำนวนเงินตกขอบ
@@ -5075,10 +5096,10 @@ function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon){
   +'<div class="ti-title">บิลเงินสด / ใบกำกับภาษี</div>'
   +'<div class="ti-info">'
     +'<div class="ti-box ti-fr ti-bl"><div class="ti-in">'
-      +'<div class="ti-row"><b class="lb">ชื่อลูกค้า</b><span class="v">'+esc(cust.name)+' ('+esc(cust.branch)+')</span></div>'
+      +'<div class="ti-row"><b class="lb">ชื่อลูกค้า</b><span class="v">'+esc(cust.name)+(cust.branch&&!String(cust.name||'').includes(cust.branch)?' ('+esc(cust.branch)+')':'')+'</span></div>'
       +'<div class="ti-row ti-addr"><b class="lb">ที่อยู่</b><span class="v">'+esc(cust.addr)+' <span style="white-space:nowrap">เลขประจำตัวผู้เสียภาษี '+esc(cust.taxId)+(cust.branchCode?' สาขา '+esc(cust.branchCode):'')+'</span></span></div>'
       +'<div class="ti-row"><b class="lb">โทรศัพท์</b><span class="v" style="flex:0 0 28mm">'+esc(cust.tel||'-')+'</span><b style="flex:0 0 25.2mm">โทรสาร</b><span class="v">'+esc(cust.fax||'-')+'</span></div>'
-      +'<div class="ti-row"><b style="flex:0 0 34.4mm">เงื่อนไขการชำระ</b><span style="flex:0 0 8.2mm">'+esc(cust.terms||'-')+'</span><b style="flex:0 0 58.5mm">วันครบกำหนดชำระเงิน</b><span class="v">'+esc(cust.due||'-')+'</span></div>'
+      +'<div class="ti-row"><b style="flex:0 0 31mm">เงื่อนไขการชำระ</b><span style="flex:0 0 17mm;white-space:nowrap;overflow:hidden">'+esc(cust.terms||'-')+'</span><b style="flex:0 0 38mm">วันครบกำหนดชำระเงิน</b><span class="v" style="white-space:nowrap">'+esc(cust.due||'-')+'</span></div>'
     +'</div></div>'
     +'<div class="ti-box ti-fr ti-br"><div class="ti-in">'
       +'<div class="ti-row"><b class="lb">เลขทะเบียนนิติบุคคล</b><span class="v">'+esc(CO.tax)+'</span></div>'
@@ -5091,12 +5112,12 @@ function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon){
   +'<div class="ti-items ti-fr">'
     +'<div class="ti-col"><div class="ti-h ti-bb">ลำดับ</div>'+col('c',r=>r.no)+'</div>'
     +'<div class="ti-col ti-lf"><div class="ti-h ti-bb">รายการ</div>'+col('',r=>fitDesc(r.desc))+'</div>'
-    +'<div class="ti-col ti-lf"><div class="ti-h ti-bb">จำนวน</div>'+col('',()=>'')+'</div>'
-    +'<div class="ti-col ti-lf"><div class="ti-h ti-bb">ราคาต่อหน่วย</div>'+col('',()=>'')+'</div>'
+    +'<div class="ti-col ti-lf"><div class="ti-h ti-bb">จำนวน</div>'+col('rt',r=>esc(r.qty||''))+'</div>'
+    +'<div class="ti-col ti-lf"><div class="ti-h ti-bb">ราคาต่อหน่วย</div>'+col('rt',r=>esc(r.price||''))+'</div>'
     +'<div class="ti-col ti-lf"><div class="ti-h ti-bb">จำนวนเงิน</div>'+col('rt',r=>r.amt)+'</div>'
   +'</div>'
   +'<div class="ti-bot"><div class="ti-bl2">'
-    +'<div class="ti-note"><b>หมายเหตุ</b><span class="dot"></span></div>'
+    +(opt.note?'<div class="ti-note"><b>หมายเหตุ</b><span style="flex:1;margin-left:2mm;border-bottom:1px dotted #000;white-space:nowrap;overflow:hidden;font-size:9pt">'+esc(opt.note)+'</span></div>':'<div class="ti-note"><b>หมายเหตุ</b><span class="dot"></span></div>')
     +'<div class="ti-wl">จำนวนเงินรวมทั้งสิ้น(ตัวอักษร)</div>'
     +'<div class="ti-wbar">( '+esc(thaiBahtText(grand))+' )</div>'
     +'<div class="ti-dis">* ได้รับสินค้าตามรายการข้างต้นในสภาพที่เรียบร้อย จำนวนสินค้าและราคาถูกต้องแล้ว</div>'
@@ -7632,6 +7653,389 @@ checkDraftOnStart();
     },500);
   }
 })();
+
+</script>
+<script>
+/* =====================================================================
+   ลูกค้าทั่วไป (ไม่ใช่ HOYA): ลูกค้า · ใบเสนอราคา (QT) · ใบวางบิล (BL) · ใบกำกับภาษี (TX)
+   แยกข้อมูลจากชุด HOYA ทั้งหมด — เก็บใน localStorage 'ccs_g' และ Firestore g_customers / g_docs / settings/g_cfg
+   ===================================================================== */
+const GT={QT:{name:'ใบเสนอราคา',en:'QUOTATION',ico:'📝'},BL:{name:'ใบวางบิล',en:'INVOICE',ico:'📨'},TX:{name:'ใบกำกับภาษี',en:'TAX INVOICE',ico:'🧾'}};
+const GUP={QT:[],BL:['QT'],TX:['BL','QT']};          // อ้างอิงจากเอกสารประเภทไหนได้บ้าง
+let G={cust:[],docs:[],cfg:{txPrefix:'CSO',txNext:1,bank:'ชื่อบัญชี หจก.เชียงใหม่ คลีนนิ่ง แอนด์ ซัพพลาย เซอร์วิส\nธนาคารกสิกร กระแสรายวัน เลขบัญชี 599 1001 737',updatedAt:''}};
+try{ const x=JSON.parse(localStorage.getItem('ccs_g')||'null'); if(x){ G.cust=x.cust||[]; G.docs=x.docs||[]; G.cfg={...G.cfg,...(x.cfg||{})}; } }catch(e){}
+let gView='QT', gEdit=null;      // gEdit = เอกสารที่กำลังแก้ (สำเนา)
+const gNow=()=>new Date().toISOString();
+function gPersist(){ try{ localStorage.setItem('ccs_g',JSON.stringify(G)); }catch(e){ showToast('⚠️ บันทึกในเครื่องไม่สำเร็จ: '+e.message); } try{refreshTaxBadge();}catch(e){} }
+async function gDb(col,obj){ if(!ensureDB()) return; try{ await _db.collection(col).doc(String(obj.id)).set(JSON.parse(JSON.stringify(obj))); }catch(e){ console.warn(col,e); showToast('⚠️ ซิงก์ Firebase ไม่สำเร็จ'); } }
+async function gDbDel(col,id){ addTomb(col,id); if(!ensureDB()) return; try{ await _db.collection(col).doc(String(id)).delete(); const tb=getTombs(); await _db.collection('settings').doc('deleted').set({[col]:tb[col]||[]},{merge:true}); }catch(e){ console.warn(e); } }
+async function gDbCfg(){ G.cfg.updatedAt=gNow(); gPersist(); if(!ensureDB()) return; try{ await _db.collection('settings').doc('g_cfg').set(JSON.parse(JSON.stringify(G.cfg))); }catch(e){} }
+async function gDbLoad(){
+  if(!ensureDB()) return;
+  const tb=getTombs(); let rdel={};
+  try{ const d=await _db.collection('settings').doc('deleted').get(); rdel=d.exists?d.data():{}; }catch(e){}
+  const dead=col=>new Set([...(tb[col]||[]),...(rdel[col]||[])].map(String));
+  for(const [col,key] of [['g_customers','cust'],['g_docs','docs']]){
+    try{
+      const snap=await _db.collection(col).get(), rem=(snap.docs||[]).map(x=>x.data()), D=dead(col);
+      const byId=new Map(G[key].map(x=>[String(x.id),x])); const push=[];
+      rem.forEach(r=>{ if(D.has(String(r.id))) return; const l=byId.get(String(r.id)); if(!l||(r.updatedAt||'')>(l.updatedAt||'')) byId.set(String(r.id),r); });
+      G[key]=[...byId.values()].filter(x=>!D.has(String(x.id)));
+      const remIds=new Map(rem.map(r=>[String(r.id),r]));
+      G[key].forEach(x=>{ const r=remIds.get(String(x.id)); if(!r||(x.updatedAt||'')>(r.updatedAt||'')) push.push(x); });
+      for(const x of push) await gDb(col,x);
+    }catch(e){ console.warn('gDbLoad',col,e); }
+  }
+  try{ const c=await _db.collection('settings').doc('g_cfg').get();
+    if(c.exists&&(c.data().updatedAt||'')>(G.cfg.updatedAt||'')) G.cfg={...G.cfg,...c.data()};
+    else if((G.cfg.updatedAt||'')&&(!c.exists||(G.cfg.updatedAt>(c.data().updatedAt||'')))) await _db.collection('settings').doc('g_cfg').set(JSON.parse(JSON.stringify(G.cfg)));
+  }catch(e){}
+  gPersist(); if(document.getElementById('t10')?.classList.contains('on')) gRender();
+}
+// ต่อท้าย dbLoad เดิม: โหลดข้อมูลลูกค้าทั่วไปด้วย
+if(typeof dbLoad==='function'){ const _dbLoad0=dbLoad; dbLoad=async function(...a){ const r=await _dbLoad0.apply(this,a); try{ await gDbLoad(); }catch(e){ console.warn(e); } return r; }; }
+
+/* ---------- ตัวช่วย ---------- */
+const gF=n=>(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const gCust=id=>G.cust.find(c=>String(c.id)===String(id));
+const gDoc=id=>G.docs.find(d=>String(d.id)===String(id));
+function gThDate(iso){ const d=new Date((iso||todayISO())+'T00:00:00'); return d.getDate()+'  '+d.toLocaleDateString('th-TH',{month:'long'})+'  '+(d.getFullYear()+543); }
+function gTotals(d){
+  const up=r2((d.items||[]).reduce((s,it)=>s+(+gItemAmt(it)||0),0)), vat=d.vat===false?0:r2(up*0.07);
+  return {up,vat,grand:r2(up+vat)};
+}
+function gItemAmt(it){ const q=parseFloat(it.qty), p=parseFloat(it.price); if(it.amount!==''&&it.amount!=null&&it.manual) return +it.amount||0; return (q>0&&p>=0)?r2(q*p):(+it.amount||0); }
+function gDue(date,terms){ const m=String(terms||'').match(/(\d+)\s*วัน/); if(!m||!date) return ''; const d=new Date(date+'T00:00:00'); d.setDate(d.getDate()+(+m[1])); return String(d.getDate()).padStart(2,'0')+' / '+String(d.getMonth()+1).padStart(2,'0')+' / '+String((d.getFullYear()+543)%100).padStart(2,'0'); }
+/* เลขที่อัตโนมัติ */
+function gAutoNo(type,date,exceptId){
+  if(type==='TX'){
+    const pre=G.cfg.txPrefix||'CSO';
+    const used=G.docs.filter(d=>d.type==='TX'&&String(d.id)!==String(exceptId)&&String(d.no||'').startsWith(pre+' ')).map(d=>parseInt((String(d.no).match(/(\d+)$/)||[])[1])||0);
+    const n=Math.max(+G.cfg.txNext||1,(used.length?Math.max(...used):0)+1);
+    return pre+' '+String(n).padStart(7,'0');
+  }
+  const d=new Date((date||todayISO())+'T00:00:00'), mm=String(d.getMonth()+1).padStart(2,'0'), yy=String(d.getFullYear()).slice(2);
+  const pre=(type==='QT'?'QT':'CCS')+mm+'-'+yy+'-';
+  const seqs=G.docs.filter(x=>x.type===type&&String(x.id)!==String(exceptId)&&String(x.no||'').startsWith(pre)).map(x=>parseInt(String(x.no).slice(pre.length))||0);
+  return pre+String((seqs.length?Math.max(...seqs):0)+1).padStart(3,'0');
+}
+function gDupNo(type,no,exceptId){ return G.docs.find(d=>d.type===type&&String(d.id)!==String(exceptId)&&String(d.no).trim().toUpperCase()===String(no).trim().toUpperCase()); }
+function gDownstream(id){ return G.docs.filter(d=>(d.refs||[]).map(String).includes(String(id))); }
+function gRefLabel(id){ const d=gDoc(id); return d?(GT[d.type].name+' '+d.no):'(ถูกลบ)'; }
+
+/* ---------- หน้าหลัก ---------- */
+function gRender(){
+  document.querySelectorAll('#g-subnav .tb').forEach(b=>b.classList.toggle('on',b.dataset.v===gView));
+  const el=document.getElementById('g-body'); if(!el) return;
+  if(gView==='CUST') el.innerHTML=gCustHTML(); else el.innerHTML=gDocsHTML(gView);
+  try{ enhanceDateInputs(el); }catch(e){}
+  if(gView!=='CUST'&&gEdit&&gEdit.type===gView) gRenderEditor();
+}
+function gSw(v){ if(gEdit&&gEdit.type!==v&&gEdit._dirty&&!confirm('มีการแก้ไขที่ยังไม่บันทึก — ทิ้งการแก้ไข?')) return; if(gEdit&&gEdit.type!==v) gEdit=null; gView=v; gRender(); }
+
+/* ---------- ลูกค้า ---------- */
+let gCustQ='';
+function gCustHTML(){
+  const q=gCustQ.trim().toLowerCase();
+  const list=G.cust.filter(c=>!q||[c.code,c.name,c.addr1,c.addr2,c.taxId,c.tel].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true}));
+  return `<div class="lf-bar"><input type="search" placeholder="🔍 ค้นหา รหัส / ชื่อ / ที่อยู่ / เลขผู้เสียภาษี" value="${esc(gCustQ)}" oninput="gCustQ=this.value;gRender();this.focus();this.setSelectionRange(this.value.length,this.value.length)">
+      <button class="btn bp bsm" onclick="gCustEdit()">＋ เพิ่มลูกค้า</button>
+      <button class="btn bo bsm" onclick="document.getElementById('g-imp-file').click()">📥 นำเข้าจาก Excel (.xlsx)</button>
+      <button class="btn bo bsm" onclick="gImpPaste()">📋 วางจาก Excel</button>
+      <input type="file" id="g-imp-file" accept=".xlsx" style="display:none" onchange="gImpXlsx(this)">
+      <span class="lf-cnt">${list.length} จาก ${G.cust.length} ราย</span></div>
+    <div id="g-cust-form"></div>
+    ${list.length?`<div style="overflow-x:auto"><table class="dt"><thead><tr><th>รหัส</th><th>ชื่อลูกค้า</th><th>สาขา</th><th>ที่อยู่</th><th>โทร</th><th>เงื่อนไขชำระ</th><th>เลขผู้เสียภาษี</th><th class="num">เอกสาร</th><th></th></tr></thead><tbody>
+      ${list.map(c=>{ const n=G.docs.filter(d=>String(d.custId)===String(c.id)).length;
+        return `<tr><td>${esc(c.code||'')}</td><td style="font-weight:600">${esc(c.name)}</td><td style="font-size:12px">${esc(c.branch||'')}</td><td style="font-size:12px">${esc([c.addr1,c.addr2].filter(Boolean).join(' '))}</td><td style="font-size:12px;white-space:nowrap">${esc(c.tel||'')}</td><td style="font-size:12px">${esc(c.terms||'')}</td><td style="font-size:12px">${esc(c.taxId||'')}</td><td class="num">${n||''}</td>
+        <td style="white-space:nowrap;text-align:right"><button class="btn bo bsm" onclick="gCustEdit('${c.id}')">✏️ แก้ไข</button><button class="lf-del" onclick="gCustDel('${c.id}')" title="ลบ">🗑️</button></td></tr>`; }).join('')}
+    </tbody></table></div>`:lfEmpty(G.cust.length?'ไม่พบลูกค้าตามที่ค้นหา':'ยังไม่มีลูกค้า — กด “＋ เพิ่มลูกค้า” หรือ “📥 นำเข้าจาก Excel”')}`;
+}
+function gCustEdit(id){
+  const c=id?gCust(id):{id:'',code:String((Math.max(0,...G.cust.map(x=>parseInt(x.code)||0))+1)).padStart(3,'0'),name:'',branch:'สำนักงานใหญ่',addr1:'',addr2:'',tel:'',fax:'',terms:'',taxId:''};
+  const F=(k,l,w)=>`<div class="fg" style="${w||''}"><label>${l}</label><input type="text" id="gc-${k}" value="${esc(c[k]||'')}"></div>`;
+  document.getElementById('g-cust-form').innerHTML=`<div class="fcrd" style="padding:12px;margin-bottom:12px;border:1.5px solid var(--navy2);border-radius:var(--r)">
+    <div style="font-weight:700;color:var(--navy);margin-bottom:8px">${id?'✏️ แก้ไขลูกค้า':'＋ เพิ่มลูกค้าใหม่'}</div>
+    <div class="g4">${F('code','รหัส')}${F('name','ชื่อบริษัท / ลูกค้า','grid-column:span 2')}${F('branch','สาขา (เช่น สำนักงานใหญ่ / สาขา 0001)')}
+      ${F('addr1','ที่อยู่ บรรทัด 1','grid-column:span 2')}${F('addr2','ที่อยู่ บรรทัด 2','grid-column:span 2')}
+      ${F('tel','เบอร์โทร')}${F('fax','เบอร์แฟกซ์')}${F('terms','เงื่อนไขการชำระเงิน (เช่น เงินสด / 30 วัน)')}${F('taxId','เลขประจำตัวผู้เสียภาษี')}</div>
+    <div class="brow"><button class="btn bs" onclick="gCustSave('${id||''}')">💾 บันทึก</button><button class="btn bo" onclick="document.getElementById('g-cust-form').innerHTML=''">ยกเลิก</button></div></div>`;
+  document.getElementById('gc-name').focus();
+}
+function gCustSave(id){
+  const v=k=>document.getElementById('gc-'+k).value.trim();
+  if(!v('name')){ alert('กรุณากรอกชื่อลูกค้า'); return; }
+  const dupCode=v('code')&&G.cust.find(x=>x.code===v('code')&&String(x.id)!==String(id));
+  if(dupCode&&!confirm(`รหัส ${v('code')} ซ้ำกับ "${dupCode.name}" — บันทึกต่อ?`)) return;
+  let c=id?gCust(id):null;
+  if(!c){ c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}; G.cust.push(c); }
+  ['code','name','branch','addr1','addr2','tel','fax','terms','taxId'].forEach(k=>c[k]=v(k)); c.updatedAt=gNow();
+  gPersist(); gDb('g_customers',c); gRender(); showToast('✓ บันทึกลูกค้าแล้ว');
+}
+function gCustDel(id){
+  const c=gCust(id); if(!c) return; const n=G.docs.filter(d=>String(d.custId)===String(id)).length;
+  if(!confirm(`ลบลูกค้า "${c.name}"?`+(n?`\n\nมีเอกสาร ${n} ใบที่ใช้ลูกค้านี้ — เอกสารยังอยู่ (เก็บชื่อ/ที่อยู่ไว้ในเอกสารแล้ว)`:''))) return;
+  G.cust=G.cust.filter(x=>x!==c); gPersist(); gDbDel('g_customers',id); gRender();
+}
+/* นำเข้า: แถวตามชีต data1 → รหัส | ชื่อ | ที่อยู่1 | ที่อยู่2 | โทร | แฟกซ์ | เงื่อนไขชำระ | (ป้าย) | เลขผู้เสียภาษี */
+function gImpRows(rows){
+  let add=0,upd=0;
+  rows.forEach(r=>{
+    r=r.map(x=>String(x==null?'':x).replace(/\s+/g,' ').trim());
+    if(!r[1]||/^ชื่อบริษัท/.test(r[1])||/^รหัส$/.test(r[0])) return;
+    let taxId=r.slice(7).find(x=>/^\d[\d\- ]{8,}$/.test(x))||''; taxId=taxId.replace(/[\s-]/g,'');
+    const name=r[1], m=name.match(/\((สำนักงานใหญ่|สาขา[^)]*)\)/);
+    const rec={code:r[0],name,branch:m?m[1].replace(/\s+/g,' '):'',addr1:r[2]||'',addr2:r[3]||'',tel:(r[4]||'').replace(/^-$/,''),fax:(r[5]||'').replace(/^-$/,''),terms:(r[6]||'').replace(/^-$/,''),taxId};
+    const ex=G.cust.find(x=>(rec.code&&x.code===rec.code)||(!rec.code&&x.name===rec.name));
+    if(ex){ Object.assign(ex,rec,{updatedAt:gNow()}); upd++; gDb('g_customers',ex); }
+    else { const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...rec,updatedAt:gNow()}; G.cust.push(c); add++; gDb('g_customers',c); }
+  });
+  gPersist(); gRender(); showToast(`📥 นำเข้าลูกค้า: เพิ่ม ${add} · ปรับปรุง ${upd}`);
+}
+async function gImpXlsx(inp){
+  const f=inp.files[0]; inp.value=''; if(!f) return;
+  try{
+    await loadLib('exceljs');
+    const wb=new ExcelJS.Workbook(); await wb.xlsx.load(await f.arrayBuffer());
+    const ws=wb.getWorksheet('data1')||wb.getWorksheet('data')||wb.worksheets.find(w=>/data/i.test(w.name))||wb.worksheets[0];
+    const rows=[]; ws.eachRow({includeEmpty:false},row=>{ const a=[]; for(let i=1;i<=10;i++){ let v=row.getCell(i).value; if(v&&typeof v==='object') v=v.text||v.result||(v.richText?v.richText.map(t=>t.text).join(''):''); a.push(v); } rows.push(a); });
+    if(!confirm(`นำเข้าจากชีต "${ws.name}" ${rows.length} แถว?\n(ลูกค้ารหัสเดิมจะถูกปรับปรุงข้อมูล)`)) return;
+    gImpRows(rows);
+  }catch(e){ alert('อ่านไฟล์ไม่ได้: '+(e.message||e)+'\nไฟล์ .xls รุ่นเก่า: เปิดใน Excel แล้ว Save As เป็น .xlsx หรือใช้ “วางจาก Excel”'); }
+}
+function gImpPaste(){
+  const t=prompt('คัดลอกแถวลูกค้าจาก Excel (ชีต data1: รหัส…เลขผู้เสียภาษี) แล้ววางที่นี่'); if(!t) return;
+  gImpRows(t.split(/\r?\n/).map(l=>l.split('\t')));
+}
+
+/* ---------- รายการเอกสาร ---------- */
+let gQ='', gMon=null;
+function gDocsHTML(type){
+  const all=G.docs.filter(d=>d.type===type);
+  const months=[...new Set(all.map(d=>(d.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  if(gMon===null||(gMon&&!months.includes(gMon))) gMon=months[0]||'';
+  const q=gQ.trim().toLowerCase();
+  const list=all.filter(d=>(!gMon||(d.date||'').startsWith(gMon))&&(!q||[d.no,d.cust?.name,d.cust?.code,...(d.items||[]).map(i=>i.desc)].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(b.no).localeCompare(String(a.no)));
+  const T=GT[type];
+  const txCfg=type==='TX'?`<div class="lf-bar" style="background:#fff8e6">🔢 เลขที่ใบกำกับภาษี (ชุดลูกค้าทั่วไป — แยกจาก HOYA): คำนำหน้า <input type="text" value="${esc(G.cfg.txPrefix||'CSO')}" style="width:90px" onchange="G.cfg.txPrefix=this.value.trim()||'CSO';gDbCfg();gRender()">
+      เลขถัดไป <input type="text" value="${String(+G.cfg.txNext||1).padStart(7,'0')}" style="width:110px" onchange="const n=parseInt(this.value);if(n>0){G.cfg.txNext=n;gDbCfg();gRender();}">
+      <span style="color:var(--muted)">→ ใบถัดไปจะได้ <b>${esc(gAutoNo('TX'))}</b> (แก้ได้ในฟอร์ม · ระบบเตือนถ้าเลขซ้ำ)</span></div>`:'';
+  const bankCfg=type==='BL'?`<details style="margin-bottom:8px;font-size:12.5px"><summary style="cursor:pointer;color:var(--navy)">🏦 ข้อความบัญชีธนาคาร (หมายเหตุเริ่มต้นในใบวางบิล)</summary><textarea rows="2" style="margin-top:6px" onchange="G.cfg.bank=this.value;gDbCfg()">${esc(G.cfg.bank||'')}</textarea></details>`:'';
+  return `${txCfg}${bankCfg}
+    <div class="lf-bar">📅 <select onchange="gMon=this.value;gRender()">${months.map(m=>`<option value="${m}"${m===gMon?' selected':''}>${monthLabel(m)}</option>`).join('')}<option value=""${gMon===''?' selected':''}>ทุกเดือน</option></select>
+      <input type="search" placeholder="🔍 ค้นหา เลขที่ / ลูกค้า / รายการ" value="${esc(gQ)}" oninput="gQ=this.value;gRender();this.focus();this.setSelectionRange(this.value.length,this.value.length)">
+      <button class="btn bp bsm" onclick="gNew('${type}')">＋ สร้าง${T.name}ใหม่</button>
+      <span class="lf-cnt">แสดง ${list.length} จาก ${all.length} ใบ</span></div>
+    <div id="g-editor"></div>
+    ${list.length?`<div style="overflow-x:auto"><table class="dt"><thead><tr><th>เลขที่</th><th>วันที่</th><th>ลูกค้า</th><th>อ้างอิง</th><th class="num">ยอดรวม</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      ${list.map(d=>{ const t=gTotals(d), dn=gDownstream(d.id), isCur=gEdit&&String(gEdit.id)===String(d.id), canc=d.status==='cancelled';
+        return `<tr${isCur?' class="lf-cur"':''} style="${canc?'opacity:.55':''}">
+          <td style="font-weight:700;white-space:nowrap">${esc(d.no)}${isCur?' <span class="badge bg-green">📌 กำลังแก้ไข</span>':''}</td>
+          <td style="white-space:nowrap;font-size:12px">${dmy(d.date)}</td>
+          <td style="font-size:12.5px">${esc(d.cust?.name||'')}</td>
+          <td style="font-size:11.5px">${(d.refs||[]).map(r=>`<a href="#" onclick="gOpen('${r}');return false">↖ ${esc(gRefLabel(r))}</a>`).join('<br>')}${dn.length?(d.refs?.length?'<br>':'')+dn.map(x=>`<a href="#" onclick="gOpen('${x.id}');return false" style="color:var(--green)">↘ ${esc(GT[x.type].name+' '+x.no)}</a>`).join('<br>'):''}</td>
+          <td class="num" style="font-weight:700;color:var(--navy)">${gF(t.grand)}${d.vat===false?' <span class="badge" style="background:#eef0f4;color:var(--muted)">ไม่มี VAT</span>':''}</td>
+          <td>${canc?`<span class="badge" style="background:#fdecea;color:#b42318" title="${esc(d.cancelReason||'')}">ยกเลิก</span>`:'<span class="badge bg-green">ออกแล้ว</span>'}</td>
+          <td style="white-space:nowrap;text-align:right">
+            <button class="btn bo bsm" onclick="gOpen('${d.id}')">${canc?'👁️ ดู':'✏️ เปิด'}</button>
+            <button class="btn bo bsm" onclick="gPrint('${d.id}')" title="พิมพ์">🖨️</button>
+            <button class="btn bo bsm" onclick="gPdf('${d.id}')" title="Export PDF">📄</button>
+            ${canc?'':type==='QT'?`<button class="btn ba bsm" onclick="gNewFrom('BL','${d.id}')">→ วางบิล</button><button class="btn ba bsm" onclick="gNewFrom('TX','${d.id}')">→ ใบกำกับ</button>`:type==='BL'?`<button class="btn ba bsm" onclick="gNewFrom('TX','${d.id}')">→ ใบกำกับ</button>`:''}
+            ${type==='TX'?(canc?`<button class="lf-del" onclick="gDel('${d.id}')" title="ลบประวัติ (ข้อมูลทดสอบ)">🗑️</button>`:`<button class="btn bd bsm" onclick="gCancel('${d.id}')">ยกเลิก</button>`):`<button class="lf-del" onclick="gDel('${d.id}')" title="ลบ">🗑️</button>`}
+          </td></tr>`; }).join('')}
+    </tbody></table></div>`:lfEmpty(all.length?'ไม่พบเอกสารตามที่กรอง':'ยังไม่มี'+T.name)}`;
+}
+
+/* ---------- สร้าง / เปิด ---------- */
+function gBlank(type){ return {id:'',type,no:gAutoNo(type,todayISO()),noAuto:true,date:todayISO(),custId:'',cust:{},items:[{desc:'',detail:'',qty:'',unit:'',price:'',amount:''}],vat:true,note:type==='BL'?(G.cfg.bank||''):'',refs:[],status:'issued'}; }
+function gNew(type){ if(gEdit&&gEdit._dirty&&!confirm('ทิ้งการแก้ไขที่ยังไม่บันทึก?')) return; gEdit=gBlank(type); gView=type; gRender(); }
+function gOpen(id){
+  const d=gDoc(id); if(!d){ alert('ไม่พบเอกสาร'); return; }
+  if(gEdit&&gEdit._dirty&&String(gEdit.id)!==String(id)&&!confirm('ทิ้งการแก้ไขที่ยังไม่บันทึก?')) return;
+  gEdit=JSON.parse(JSON.stringify(d)); gEdit.noAuto=false; gView=d.type; gMon=(d.date||'').slice(0,7); gRender();
+  setTimeout(()=>document.getElementById('g-editor')?.scrollIntoView({behavior:'smooth',block:'start'}),50);
+}
+/* สร้างเอกสารใหม่จากเอกสารต้นทาง: ดึงลูกค้า + รายการ + อ้างอิงเลขให้ */
+function gNewFrom(type,srcId){
+  const s=gDoc(srcId); if(!s) return;
+  const dn=gDownstream(srcId).filter(x=>x.type===type&&x.status!=='cancelled');
+  if(dn.length&&!confirm(`${GT[s.type].name} ${s.no} ถูกใช้ใน ${dn.map(x=>GT[x.type].name+' '+x.no).join(', ')} แล้ว — สร้างอีกใบ?`)) return;
+  gEdit=gBlank(type); gEdit.custId=s.custId; gEdit.cust={...s.cust}; gEdit.items=JSON.parse(JSON.stringify(s.items||[])); gEdit.vat=s.vat!==false;
+  gEdit.refs=[String(s.id),...(s.refs||[])].filter((x,i,a)=>a.indexOf(x)===i&&GUP[type].includes(gDoc(x)?.type));
+  gEdit._dirty=true; gView=type; gRender();
+}
+
+/* ---------- ฟอร์มแก้ไข ---------- */
+function gRenderEditor(){
+  const el=document.getElementById('g-editor'); if(!el||!gEdit) return;
+  const d=gEdit, T=GT[d.type], ro=d.status==='cancelled', t=gTotals(d);
+  const custOpts=G.cust.slice().sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true})).map(c=>`<option value="${esc((c.code?c.code+' · ':'')+c.name)}">`).join('');
+  const upCands=G.docs.filter(x=>GUP[d.type].includes(x.type)&&x.status!=='cancelled'&&String(x.id)!==String(d.id)&&(!d.custId||String(x.custId)===String(d.custId))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const dup=gDupNo(d.type,d.no,d.id);
+  el.innerHTML=`<div class="card" style="border:2px solid var(--navy2);margin-bottom:14px">
+    <div class="ch"><div class="ct"><div class="ci">${T.ico}</div>${d.id?'แก้ไข':'สร้าง'}${T.name}${ro?' <span class="badge" style="background:#fdecea;color:#b42318">ยกเลิกแล้ว — ดูอย่างเดียว</span>':''}</div>
+      <button class="btn bo bsm" onclick="gEdit=null;gRender()">✕ ปิด</button></div>
+    <fieldset ${ro?'disabled':''} style="border:0;padding:0;margin:0">
+    <div class="g4">
+      <div class="fg"><label>เลขที่ ${d.noAuto?'<span style="color:var(--green);text-transform:none">(อัตโนมัติ)</span>':''}</label><input type="text" value="${esc(d.no)}" oninput="gEdit.no=this.value;gEdit.noAuto=false;gEdit._dirty=true" onchange="gRenderEditor()" style="${dup?'border-color:#dc2626;background:#fff1f1':''}">${dup?`<div style="color:#b42318;font-size:11.5px;margin-top:2px">⚠️ เลขที่ซ้ำกับใบวันที่ ${dmy(dup.date)}${dup.status==='cancelled'?' (ยกเลิกแล้ว)':''}</div>`:''}</div>
+      <div class="fg"><label>วันที่</label><input type="date" value="${esc(d.date)}" onchange="gEdit.date=this.value;if(gEdit.noAuto&&gEdit.type!=='TX')gEdit.no=gAutoNo(gEdit.type,this.value,gEdit.id);gEdit._dirty=true;gRenderEditor()"></div>
+      <div class="fg" style="grid-column:span 2"><label>ลูกค้า (พิมพ์รหัสหรือชื่อเพื่อค้นหา)</label><input type="text" list="g-cust-dl" value="${esc(d.cust?.name?((d.cust.code?d.cust.code+' · ':'')+d.cust.name):'')}" placeholder="เลือกลูกค้า…" onchange="gPickCust(this.value)"><datalist id="g-cust-dl">${custOpts}</datalist></div>
+    </div>
+    ${d.cust?.name?`<div style="font-size:12.5px;color:var(--muted);margin:.4rem 0 .2rem;line-height:1.6">${esc(d.cust.branch?('สาขา '+d.cust.branch.replace(/^สาขา\s*/,'')+' · '):'')}${esc([d.cust.addr1,d.cust.addr2].filter(Boolean).join(' '))}${d.cust.taxId?' · เลขผู้เสียภาษี '+esc(d.cust.taxId):''}${d.cust.tel?' · โทร '+esc(d.cust.tel):''}${d.cust.terms?' · ชำระ: '+esc(d.cust.terms):''}</div>`:''}
+    ${GUP[d.type].length?`<div class="fg" style="margin-top:.5rem"><label>อ้างอิง (${GUP[d.type].map(x=>GT[x].name).join(' / ')})</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        ${(d.refs||[]).map(r=>`<span class="badge bg-navy" style="font-size:12px">${esc(gRefLabel(r))} <a href="#" onclick="gEdit.refs=gEdit.refs.filter(x=>x!=='${r}');gEdit._dirty=true;gRenderEditor();return false" style="color:#b42318;text-decoration:none">✕</a></span>`).join('')}
+        <select id="g-ref-sel" style="width:auto;max-width:420px"><option value="">＋ เลือกเอกสารอ้างอิง…</option>${upCands.map(x=>`<option value="${x.id}">${esc(GT[x.type].name+' '+x.no+' · '+dmy(x.date)+' · '+(x.cust?.name||'')+' · '+gF(gTotals(x).grand))}</option>`).join('')}</select>
+        <button class="btn bo bsm" onclick="gAddRef(false)">อ้างอิง</button><button class="btn ba bsm" onclick="gAddRef(true)">อ้างอิง + ดึงรายการ</button>
+      </div></div>`:''}
+    <div class="st" style="margin-top:1rem">รายการ</div>
+    <div style="overflow-x:auto"><table class="dt" style="min-width:860px"><thead><tr><th style="width:34px">#</th><th>รายการ / รายละเอียด (บรรทัดละ 1 ข้อ)</th><th style="width:80px" class="num">จำนวน</th><th style="width:80px">หน่วย</th><th style="width:110px" class="num">ราคา/หน่วย</th><th style="width:120px" class="num">จำนวนเงิน</th><th style="width:60px"></th></tr></thead><tbody>
+      ${d.items.map((it,i)=>`<tr><td>${i+1}</td>
+        <td><input type="text" value="${esc(it.desc)}" placeholder="รายการหลัก เช่น ค่าบริการ Big cleaning" oninput="gEdit.items[${i}].desc=this.value;gEdit._dirty=true">
+          <textarea rows="${Math.max(1,String(it.detail||'').split('\n').length)}" placeholder="รายละเอียด (ไม่บังคับ) เช่น - ขัดล้างพื้น" style="margin-top:4px;font-size:12.5px" oninput="gEdit.items[${i}].detail=this.value;gEdit._dirty=true;this.rows=Math.max(1,this.value.split('\\n').length)">${esc(it.detail||'')}</textarea></td>
+        <td><input type="text" inputmode="decimal" value="${esc(it.qty)}" style="text-align:right" oninput="gEdit.items[${i}].qty=this.value;gEdit.items[${i}].manual=false;gEdit._dirty=true" onchange="gRenderEditor()"></td>
+        <td><input type="text" value="${esc(it.unit||'')}" oninput="gEdit.items[${i}].unit=this.value;gEdit._dirty=true"></td>
+        <td><input type="text" inputmode="decimal" value="${esc(it.price)}" style="text-align:right" oninput="gEdit.items[${i}].price=this.value;gEdit.items[${i}].manual=false;gEdit._dirty=true" onchange="gRenderEditor()"></td>
+        <td><input type="text" inputmode="decimal" value="${(it.qty&&it.price&&!it.manual)?gF(gItemAmt(it)):esc(it.amount)}" style="text-align:right;font-weight:700" title="ใส่จำนวน×ราคา หรือพิมพ์จำนวนเงินตรงนี้" oninput="gEdit.items[${i}].amount=this.value.replace(/,/g,'');gEdit.items[${i}].manual=true;gEdit._dirty=true" onchange="gRenderEditor()"></td>
+        <td style="white-space:nowrap"><button class="lf-del" title="เลื่อนขึ้น" onclick="gMove(${i},-1)">▲</button><button class="lf-del" title="ลบบรรทัด" onclick="gEdit.items.splice(${i},1);if(!gEdit.items.length)gEdit.items.push({desc:'',detail:'',qty:'',unit:'',price:'',amount:''});gEdit._dirty=true;gRenderEditor()">✕</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <button class="btn bo bsm" style="margin-top:6px" onclick="gEdit.items.push({desc:'',detail:'',qty:'',unit:'',price:'',amount:''});gEdit._dirty=true;gRenderEditor()">＋ เพิ่มรายการ</button>
+    <div class="g2" style="margin-top:.8rem;align-items:start">
+      <div class="fg"><label>หมายเหตุ</label><textarea rows="3" oninput="gEdit.note=this.value;gEdit._dirty=true">${esc(d.note||'')}</textarea></div>
+      <div style="font-size:14px;line-height:2;padding:4px 10px;background:var(--surf2);border-radius:var(--r)">
+        <label style="display:flex;gap:6px;align-items:center;text-transform:none;font-size:13px;color:var(--txt)"><input type="checkbox" ${d.vat!==false?'checked':''} onchange="gEdit.vat=this.checked;gEdit._dirty=true;gRenderEditor()" style="width:auto"> คิดภาษีมูลค่าเพิ่ม 7%</label>
+        <div style="display:flex;justify-content:space-between"><span>รวมเงิน</span><b>${gF(t.up)}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>ภาษีมูลค่าเพิ่ม 7%</span><b>${gF(t.vat)}</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:16px;color:var(--navy)"><span>ยอดรวม</span><b>${gF(t.grand)}</b></div>
+        <div style="font-size:12px;color:var(--muted)">( ${esc(thaiBahtText(t.grand))} )</div>
+      </div></div>
+    </fieldset>
+    <div class="brow">${ro?'':`<button class="btn bs" onclick="gSave()">💾 บันทึก${T.name}</button>`}
+      <button class="btn bp" onclick="gSave(true,'print')">🖨️ ${ro?'':'บันทึก + '}พิมพ์</button><button class="btn bp" onclick="gSave(true,'pdf')">📄 ${ro?'':'บันทึก + '}PDF</button>
+      ${d.id&&!ro&&d.type!=='TX'?`<button class="btn ba" onclick="gSave(true,'${d.type==='QT'?'BL':'TX'}')">→ ${d.type==='QT'?'สร้างใบวางบิล':'ออกใบกำกับภาษี'}จากใบนี้</button>`:''}
+    </div></div>`;
+  try{ enhanceDateInputs(el); }catch(e){}
+}
+function gMove(i,dir){ const a=gEdit.items, j=i+dir; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; gEdit._dirty=true; gRenderEditor(); }
+function gPickCust(v){
+  const c=G.cust.find(x=>((x.code?x.code+' · ':'')+x.name)===v)||G.cust.find(x=>x.name===v)||G.cust.find(x=>x.code&&v.trim()===x.code);
+  if(!c){ if(v.trim()) alert('ไม่พบลูกค้านี้ — เพิ่มลูกค้าที่เมนู 👥 ลูกค้า ก่อน'); return; }
+  if(gEdit.refs?.length&&String(gEdit.custId)!==String(c.id)&&!confirm('เปลี่ยนลูกค้า — เอกสารอ้างอิงเดิมจะถูกล้าง')) { gRenderEditor(); return; }
+  if(String(gEdit.custId)!==String(c.id)) gEdit.refs=[];
+  gEdit.custId=c.id; gEdit.cust={code:c.code,name:c.name,branch:c.branch,addr1:c.addr1,addr2:c.addr2,tel:c.tel,fax:c.fax,terms:c.terms,taxId:c.taxId}; gEdit._dirty=true; gRenderEditor();
+}
+function gAddRef(pull){
+  const id=document.getElementById('g-ref-sel')?.value; if(!id) return; const s=gDoc(id); if(!s) return;
+  if(!gEdit.refs.includes(String(id))) gEdit.refs.push(String(id));
+  (s.refs||[]).forEach(r=>{ if(GUP[gEdit.type].includes(gDoc(r)?.type)&&!gEdit.refs.includes(String(r))) gEdit.refs.push(String(r)); });   // อ้างอิงต่อทอด (QT ของใบวางบิล)
+  if(!gEdit.custId){ gEdit.custId=s.custId; gEdit.cust={...s.cust}; }
+  if(pull){ const empty=gEdit.items.length===1&&!gEdit.items[0].desc&&!gTotals(gEdit).up;
+    const add=JSON.parse(JSON.stringify(s.items||[])); gEdit.items=empty?add:gEdit.items.concat(add); gEdit.vat=s.vat!==false; }
+  gEdit._dirty=true; gRenderEditor();
+}
+function gSave(andThen,what){
+  const d=gEdit; if(!d) return;
+  if(d.status==='cancelled'){ if(what==='print') gPrint(d.id); else if(what==='pdf') gPdf(d.id); return; }
+  if(!d.custId||!d.cust?.name){ alert('กรุณาเลือกลูกค้า'); return; }
+  d.items=d.items.filter(it=>it.desc||it.detail||gItemAmt(it));
+  if(!d.items.length){ alert('กรุณาใส่รายการอย่างน้อย 1 รายการ'); d.items=[{desc:'',detail:'',qty:'',unit:'',price:'',amount:''}]; gRenderEditor(); return; }
+  d.items.forEach(it=>{ it.amount=gItemAmt(it); });
+  if(!String(d.no||'').trim()){ alert('กรุณากรอกเลขที่'); return; }
+  const dup=gDupNo(d.type,d.no,d.id);
+  if(dup){ alert(`⚠️ เลขที่ ${d.no} ซ้ำกับ${GT[d.type].name}วันที่ ${dmy(dup.date)} (${dup.cust?.name||''})${dup.status==='cancelled'?' ที่ยกเลิกแล้ว':''}\nกรุณาเปลี่ยนเลขที่`); return; }
+  const isNew=!d.id;
+  if(isNew&&d.type==='TX'&&!confirm(`ออกใบกำกับภาษี ${d.no} ให้ ${d.cust.name}\nยอดรวม ${gF(gTotals(d).grand)} บาท ?`)) return;
+  if(isNew) d.id=d.type.toLowerCase()+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const t=gTotals(d); Object.assign(d,t);
+  const rec=JSON.parse(JSON.stringify(d)); delete rec._dirty; delete rec.noAuto; rec.updatedAt=gNow(); if(isNew) rec.createdAt=rec.updatedAt;
+  const i=G.docs.findIndex(x=>String(x.id)===String(rec.id)); if(i>=0) G.docs[i]=rec; else G.docs.push(rec);
+  if(rec.type==='TX'){ const n=parseInt((String(rec.no).match(/(\d+)$/)||[])[1])||0; if(String(rec.no).startsWith((G.cfg.txPrefix||'CSO')+' ')&&n>=(+G.cfg.txNext||1)){ G.cfg.txNext=n+1; gDbCfg(); } }
+  gPersist(); gDb('g_docs',rec);
+  gEdit=JSON.parse(JSON.stringify(rec)); gMon=(rec.date||'').slice(0,7);
+  showToast('💾 บันทึก'+GT[rec.type].name+' '+rec.no+' แล้ว');
+  gRender();
+  if(andThen){ if(what==='print') gPrint(rec.id); else if(what==='pdf') gPdf(rec.id); else if(GT[what]) gNewFrom(what,rec.id); }
+}
+function gDel(id){
+  const d=gDoc(id); if(!d) return; const dn=gDownstream(id);
+  if(d.type==='TX'&&d.status!=='cancelled'){ alert('ใบกำกับภาษีที่ออกแล้วลบไม่ได้ — ใช้ “ยกเลิก”'); return; }
+  const msg=d.type==='TX'?`ลบประวัติใบกำกับภาษี ${d.no} ที่ยกเลิกแล้ว?\n(ทำเฉพาะใบทดสอบที่ยังไม่เคยพิมพ์/ส่งลูกค้า)`:`ลบ${GT[d.type].name} ${d.no} (${d.cust?.name||''} · ${gF(gTotals(d).grand)} บาท)?`+(dn.length?`\n\n⚠️ ถูกอ้างอิงใน: ${dn.map(x=>GT[x.type].name+' '+x.no).join(', ')}`:'')+'\n\nลบแล้วกู้คืนไม่ได้ (ยกเว้นจากสำรองอัตโนมัติ)';
+  if(!confirm(msg)) return;
+  G.docs=G.docs.filter(x=>x!==d); if(gEdit&&String(gEdit.id)===String(id)) gEdit=null;
+  gPersist(); gDbDel('g_docs',id); gRender(); showToast('🗑️ ลบแล้ว');
+}
+function gCancel(id){
+  const d=gDoc(id); if(!d) return;
+  const r=prompt(`ยกเลิกใบกำกับภาษี ${d.no} (${d.cust?.name||''})\nเลขที่นี้จะไม่ถูกใช้ซ้ำ — ระบุเหตุผล:`,''); if(r===null) return;
+  d.status='cancelled'; d.cancelReason=r; d.cancelledAt=gNow(); d.updatedAt=gNow();
+  if(gEdit&&String(gEdit.id)===String(id)) gEdit=JSON.parse(JSON.stringify(d));
+  gPersist(); gDb('g_docs',d); gRender(); showToast('🚫 ยกเลิก '+d.no+' แล้ว');
+}
+
+/* ---------- พิมพ์ / PDF ---------- */
+function gDocHTML(d){
+  const t=gTotals(d), T=GT[d.type], c=d.cust||{};
+  const logo=CO.logoData?`<img src="${CO.logoData}" style="${lhLogoStyle(CO.logoData,true)}">`:'<div style="width:62pt;height:55pt"><svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><ellipse cx="50" cy="48" rx="45" ry="41" fill="none" stroke="#d6249f" stroke-width="9" stroke-dasharray="185 90" transform="rotate(-35 50 48)"/><text x="50" y="60" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="33" font-weight="900" fill="#17c3c3" stroke="#d6249f" stroke-width="1.3">CCS</text></svg></div>';
+  const lines=[]; let no=0;
+  (d.items||[]).forEach(it=>{ no++;
+    lines.push({no:String(no),t:it.desc||'',qty:it.qty?Number(it.qty).toLocaleString('en-US',{maximumFractionDigits:2})+(it.unit?' '+it.unit:''):'',price:it.qty&&it.price!==''?gF(it.price):'',amt:gF(gItemAmt(it)),main:true});
+    String(it.detail||'').split('\n').filter(x=>x.trim()).forEach(x=>lines.push({t:x,sub:true}));
+  });
+  if((d.refs||[]).length) lines.push({t:'Ref : '+d.refs.map(r=>gDoc(r)?.no||'').filter(Boolean).join(', '),sub:true});
+  const minRows=12, pad=Math.max(0,minRows-lines.length);
+  const isQT=d.type==='QT';
+  const sigImg=(CO.signData&&CO.signShow!==false)?`<img src="${CO.signData}" style="max-height:${Math.round(40*signScale()/100)}pt;max-width:${Math.round(130*signScale()/100)}pt">`:'';
+  const contact=String(CO.contact||'').replace(/^\s*\(\s*|\s*\)\s*$/g,'');
+  const css=`*{box-sizing:border-box}body{margin:0;font-family:Sarabun,'TH Sarabun New',Tahoma,sans-serif;color:#000;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pg{width:186mm;margin:0 auto}
+  .lh{display:flex;gap:10pt;align-items:center;border-bottom:2px solid #c8006a;padding-bottom:6pt}
+  .lh .n{font-size:15pt;font-weight:700;color:#1d2c8f}.lh .a{font-size:10pt;font-weight:600;color:#1d2c8f;line-height:1.45}
+  .tt{text-align:right;margin:6pt 0 4pt}.tt b{display:block;font-size:16pt}.tt span{font-size:12pt;font-weight:700;letter-spacing:.05em}
+  .box{display:flex;border:1px solid #000}.box>div{padding:5pt 7pt;line-height:1.55}.box .l{flex:1.35;border-right:1px solid #000}.box .r{flex:1}
+  .k{font-weight:700}.intro{margin:6pt 0 4pt;line-height:1.5}
+  table{width:100%;border-collapse:collapse;border:1px solid #000}th{border:1px solid #000;padding:3pt 4pt;font-weight:700;line-height:1.3;background:#f1f3f6}
+  td{border-left:1px solid #000;border-right:1px solid #000;padding:1.5pt 5pt;vertical-align:top;height:17pt}
+  td.c{text-align:center}td.n{text-align:right;white-space:nowrap}td.sub{padding-left:16pt;font-size:10pt}
+  .tot td{border:1px solid #000;font-weight:700}.words{background:#fcd5b4;text-align:center;font-weight:700;padding:4pt;border:1px solid #000;border-top:0}
+  .sig{display:flex;justify-content:space-between;margin-top:22pt;text-align:center}.sig>div{width:44%}.sl{border-bottom:1px dotted #000;height:42pt;display:flex;align-items:flex-end;justify-content:center}`;
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(T.name)} ${esc(d.no)}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>${css}@page{size:A4 portrait;margin:0}@media print{body{padding:8mm 12mm 10mm}}</style></head><body><div class="pg">
+    <div class="lh">${logo}<div><div class="n">${esc(CO.nameTh)}</div><div class="a">${esc(CO.addr)}</div><div class="a">โทร. ${esc(CO.tel)}${CO.fax?' &nbsp;โทรสาร '+esc(CO.fax):''} &nbsp; Email : ${esc(String(CO.email||'').toLowerCase())}</div></div></div>
+    <div class="tt"><b>${T.name==='ใบกำกับภาษี'?'ใบกำกับภาษี':T.name}</b><span>${T.en}</span></div>
+    <div class="box"><div class="l"><div><span class="k">เรียน/Attention :</span> ${esc(c.name||'')}</div>
+        <div>สาขา ${esc(String(c.branch||'สำนักงานใหญ่').replace(/^สาขา\s*/,''))}</div>
+        ${c.taxId?`<div>เลขประจำตัวผู้เสียภาษี  ${esc(c.taxId)}</div>`:''}
+        <div>${esc(c.addr1||'')}</div><div>${esc(c.addr2||'')}</div></div>
+      <div class="r"><div><span class="k">เลขที่/No :</span> ${esc(d.no)}</div><div><span class="k">วันที่ Date :</span> ${gThDate(d.date)}</div>
+        <div><span class="k">หมายเหตุ/Remark :</span> ${esc(c.terms||'-')}</div><div><span class="k">TEL. :</span> ${esc(CO.tel)}</div><div><span class="k">E-mail :</span> ${esc(String(CO.email||'').toLowerCase())}</div></div></div>
+    <div class="intro">${isQT?'ขอเสนอราคาและเงื่อนไขสำหรับท่านดังนี้<br>We are please to submit you the following described here in at price, items and terms stated :':'ขอวางบิลเรียกเก็บเงินตามรายการดังต่อไปนี้<br>We would like to submit the following invoice for payment :'}</div>
+    <table><thead><tr><th style="width:11%">ลำดับที่<br>ITEM</th><th>รายการ<br>DESCRIPTION</th><th style="width:12%">จำนวน<br>Quantity</th><th style="width:14%">ราคาต่อหน่วย<br>UNIT PRICE</th><th style="width:16%">จำนวนเงิน<br>Amount</th></tr></thead><tbody>
+      ${lines.map(l=>`<tr><td class="c">${l.no||''}</td><td class="${l.sub?'sub':''}">${esc(l.t)}</td><td class="n">${l.qty||''}</td><td class="n">${l.price||''}</td><td class="n">${l.main?l.amt:''}</td></tr>`).join('')}
+      ${'<tr><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(pad)}
+      <tr class="tot"><td colspan="2" rowspan="3" style="font-weight:400;vertical-align:top;line-height:1.5"><b><u>หมายเหตุ:</u></b> ${esc(d.note||'').replace(/\n/g,'<br>')}</td><td colspan="2">รวมเงิน</td><td class="n">${gF(t.up)}</td></tr>
+      <tr class="tot"><td colspan="2">ภาษีมูลค่าเพิ่ม 7 %</td><td class="n">${d.vat===false?'-':gF(t.vat)}</td></tr>
+      <tr class="tot"><td colspan="2">ยอดรวม</td><td class="n">${gF(t.grand)}</td></tr>
+    </tbody></table>
+    <div class="words">${esc(thaiBahtText(t.grand))}</div>
+    <div class="sig">${isQT?`<div><div class="sl"></div><div>ผู้อนุมัติ ( ............................................ )</div><div>ตำแหน่ง ........................................</div></div>`:`<div><div class="sl"></div><div>ผู้รับวางบิล ( ............................................ )</div><div>วันที่ ........./........./.........</div></div>`}
+      <div><div class="sl">${sigImg}</div><div>( ${esc(contact)} )</div><div>${isQT?'ผู้เสนอราคา':'ผู้วางบิล'}</div></div></div>
+  </div></body></html>`;
+}
+function gTaxHTML(d){
+  const t=gTotals(d), c=d.cust||{};
+  const rows=[]; (d.items||[]).forEach(it=>{ rows.push({desc:it.desc||'',qty:it.qty?Number(it.qty).toLocaleString('en-US',{maximumFractionDigits:2}):'',price:it.qty&&it.price!==''?gF(it.price):'',amt:gF(gItemAmt(it))});
+    String(it.detail||'').split('\n').filter(x=>x.trim()).forEach(x=>rows.push({desc:'\u00a0\u00a0\u00a0'+x,sub:true})); });
+  const refTxt=(d.refs||[]).map(r=>{ const x=gDoc(r); return x?GT[x.type].name+' '+x.no:''; }).filter(Boolean).join(' · ');
+  const cust={name:c.name,branch:c.branch||'',addr:[c.addr1,c.addr2].filter(Boolean).join(' '),taxId:c.taxId||'-',tel:c.tel,fax:c.fax,terms:c.terms,due:gDue(d.date,c.terms)};
+  const body=buildDCTaxHTML(d.no,d.date,null,cust,[],t.up,t.vat,t.grand,(d.date||'').slice(0,7),{rows,note:[refTxt?'อ้างอิง '+refTxt:'',d.note||''].filter(Boolean).join(' · ')});
+  const cancel=d.status==='cancelled'?'<div style="position:fixed;top:40%;left:0;right:0;text-align:center;font-size:60pt;color:rgba(200,0,0,.25);transform:rotate(-25deg);font-weight:700">ยกเลิก</div>':'';
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ใบกำกับภาษี '+esc(d.no)+'</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>*{margin:0;padding:0}@page{size:A4 portrait;margin:0}body{margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>'+cancel+body+'</body></html>';
+}
+function gPrintDoc(id){ const d=gDoc(id); if(!d) return null;
+  return d.type==='TX'?{html:gTaxHTML(d),name:'ใบกำกับภาษี '+d.no,orient:'portrait',margin:[0,0,0,0]}:{html:gDocHTML(d),name:GT[d.type].name+' '+d.no,orient:'portrait',margin:[8,12,10,12]}; }
+function gPrint(id){ const p=gPrintDoc(id); if(p) printDocNow(p); }
+function gPdf(id){ const p=gPrintDoc(id); if(p) exportPDF(p); }
+setTimeout(()=>{ gDbLoad().catch(e=>console.warn(e)); },6000);   // เผื่อ dbLoad ตอนเปิดแอปทำงานก่อนโมดูลนี้โหลด
 
 </script>
 </body>
