@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-03f | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-03g | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -206,6 +206,13 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 .db-al.red{background:#fdecea;border-color:#d92d20}.db-al.amber{background:#fff6e0;border-color:#e0a800}.db-al.info{background:#e9f0fb;border-color:#3b6fb6}.db-al.ok{background:#e8f6ee;border-color:#1a8a4a}
 .db-al .t{flex:1}.db-al .t small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 .db-bar{cursor:pointer}.db-bar:hover rect{opacity:.85}
+.db-prow{cursor:pointer}.db-prow:hover{background:#f3f6fb}.db-prow .car{display:inline-block;transition:transform .15s;color:var(--muted);margin-right:4px}.db-prow.open .car{transform:rotate(90deg)}
+.db-pd>td{background:#f8fafc;padding:10px 12px!important}
+.db-comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.db-comp>div{background:#fff;border:1px solid var(--bord);border-radius:8px;padding:7px 9px;border-top:4px solid var(--c)}
+.db-comp .l{font-size:11.5px;color:var(--muted)}.db-comp .v{font-size:15px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}.db-comp .s{font-size:11.5px}
+.db-why{font-size:11.5px;color:#445}.db-why b{font-weight:700}
+.db-pd h4{font-size:12.5px;margin:10px 0 5px;color:var(--navy)}
 .fcrd.dept-off>.fhdr{background:#8a94a3!important}
 .fcrd.dept-off>:not(.fhdr){display:none}
 .ts-dept-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:.6rem;padding:8px 10px;background:var(--surf2);border:1px solid var(--bord);border-radius:var(--r)}
@@ -384,7 +391,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-03f</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-03g</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs">
@@ -3178,20 +3185,106 @@ function renderDash(){
         ${vals[k]?`<text x="${X+w/2}" y="${Y-5}" text-anchor="middle" font-size="10.5" fill="#334">${vals[k]>=1e6?(vals[k]/1e6).toFixed(2)+'M':Math.round(vals[k]/1000)+'k'}</text>`:''}
         <text x="${X+w/2}" y="${H-pb+16}" text-anchor="middle" font-size="11" fill="${on?'#000':'#667'}" font-weight="${on?700:400}">${short(x)}</text></g>`; }).join('')}
   </svg>`;
-  // ตารางแยกโรงงาน
+  // ตารางแยกโรงงาน (คลิกแถวเพื่อดูรายละเอียดแผนก/ส่วนประกอบ)
   const pks=[...new Set([...Object.keys(CFG),...Object.keys(A.byPlant)])].filter(pk=>A.byPlant[pk]||P.byPlant[pk]||A.ot[pk]);
-  document.getElementById('db-plant-sub').textContent=monthLabel(mon)+' เทียบกับ '+monthLabel(prevMon(mon));
+  document.getElementById('db-plant-sub').textContent=monthLabel(mon)+' เทียบกับ '+monthLabel(prevMon(mon))+' · คลิกชื่อโรงงานเพื่อดูว่าแผนก/ส่วนไหนเพิ่มขึ้นหรือลดลง';
   const maxG=Math.max(1,...pks.map(pk=>A.byPlant[pk]?.grand||0));
-  document.getElementById('db-plants').innerHTML=pks.length?`<div style="overflow-x:auto"><table class="dt"><thead><tr><th>โรงงาน</th><th class="num">Invoice</th><th class="num">Grand Total</th><th style="width:28%"></th><th class="num">เดือนก่อน</th><th class="num">เปลี่ยนแปลง</th><th class="num">OT (ชม.)</th></tr></thead><tbody>
-    ${pks.map(pk=>{ const a=A.byPlant[pk]||{n:0,conf:0,grand:0}, b=P.byPlant[pk]||{grand:0}, d=b.grand?(a.grand-b.grand)/b.grand*100:null;
-      return `<tr><td><b>${esc(CFG[pk]?.name||pk)}</b></td><td class="num">${a.n}${a.n&&a.conf<a.n?` <span class="badge bg-gold" title="ร่าง">${a.n-a.conf} ร่าง</span>`:''}</td>
+  document.getElementById('db-plants').innerHTML=pks.length?`<div style="margin-bottom:6px;text-align:right"><button class="btn bo bsm" onclick="dashPlantAll(${JSON.stringify(pks).replace(/"/g,'&quot;')})">${pks.every(pk=>DB_OPEN.has(pk))?'▴ ย่อทั้งหมด':'▾ เปิดทั้งหมด'}</button></div>
+    <div style="overflow-x:auto"><table class="dt"><thead><tr><th>โรงงาน</th><th class="num">Invoice</th><th class="num">Grand Total</th><th style="width:24%"></th><th class="num">เดือนก่อน</th><th class="num">เปลี่ยนแปลง</th><th class="num">OT (ชม.)</th></tr></thead><tbody>
+    ${pks.map(pk=>{ const a=A.byPlant[pk]||{n:0,conf:0,grand:0}, b=P.byPlant[pk]||{grand:0}, d=b.grand?(a.grand-b.grand)/b.grand*100:null, op=DB_OPEN.has(pk);
+      return `<tr class="db-prow${op?' open':''}" onclick="dashPlantToggle('${esc(pk)}')"><td><span class="car">▶</span><b>${esc(CFG[pk]?.name||pk)}</b></td><td class="num">${a.n}${a.n&&a.conf<a.n?` <span class="badge bg-gold" title="ร่าง">${a.n-a.conf} ร่าง</span>`:''}</td>
         <td class="num" style="font-weight:700;color:var(--navy)">${fmtNum(r2(a.grand))}</td>
         <td><div style="height:10px;border-radius:5px;background:#e8edf4"><div style="height:10px;border-radius:5px;background:#2f5d8a;width:${(a.grand/maxG*100).toFixed(1)}%"></div></div></td>
         <td class="num" style="color:var(--muted)">${fmtNum(r2(b.grand))}</td>
-        <td class="num ${d==null?'':d>=0?'db-up':'db-dn'}">${d==null?'—':(d>=0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'%'}</td>
-        <td class="num">${A.ot[pk]?fmtOT(A.ot[pk]):'-'}</td></tr>`; }).join('')}
+        <td class="num ${d==null?'':d>=0?'db-up':'db-dn'}">${d==null?'—':(d>=0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'%'}<div style="font-size:11px">${b.grand||a.grand?dashSigned(r2(a.grand-b.grand)):''}</div></td>
+        <td class="num">${A.ot[pk]?fmtOT(A.ot[pk]):'-'}</td></tr>
+        ${op?`<tr class="db-pd"><td colspan="7">${dashPlantDetail(pk,mon)}</td></tr>`:''}`; }).join('')}
     <tr style="background:var(--surf2);font-weight:700"><td>รวม</td><td class="num">${A.n}</td><td class="num">${fmtNum(A.grand)}</td><td></td><td class="num">${fmtNum(P.grand)}</td><td class="num ${P.grand?(A.grand>=P.grand?'db-up':'db-dn'):''}">${P.grand?((A.grand>=P.grand?'▲ ':'▼ ')+Math.abs((A.grand-P.grand)/P.grand*100).toFixed(1)+'%'):'—'}</td><td class="num">${fmtOT(otMin)}</td></tr>
   </tbody></table></div>`:lfEmpty('ยังไม่มีข้อมูลในเดือนนี้');
+}
+/* ===== Dashboard: รายละเอียดรายโรงงาน ===== */
+var DB_OPEN=new Set();
+function dashPlantToggle(pk){ DB_OPEN.has(pk)?DB_OPEN.delete(pk):DB_OPEN.add(pk); renderDash(); }
+function dashPlantAll(pks){ const all=pks.every(pk=>DB_OPEN.has(pk)); pks.forEach(pk=>all?DB_OPEN.delete(pk):DB_OPEN.add(pk)); renderDash(); }
+function dashSigned(v,unit){ v=r2(v); if(Math.abs(v)<0.005) return '<span style="color:var(--muted)">±0</span>'; return `<span class="${v>0?'db-up':'db-dn'}">${v>0?'+':'−'}${unit==='h'?fmtOT(Math.abs(v)):fmtNum(Math.abs(v))}</span>`; }
+const DB_COMP=[
+  {k:'contract',l:'ค่าจ้างตามสัญญา',c:'#2f5d8a'},
+  {k:'part',l:'พนักงานคิดรายวัน',c:'#6c8ebf'},
+  {k:'ot',l:'OT',c:'#e08a00'},
+  {k:'hol',l:'วันหยุด (+OT วันหยุด)',c:'#c8060a'},
+  {k:'sp',l:'Special',c:'#7a4fb5'}];
+/* แยกส่วนประกอบของ Invoice หนึ่งใบ (ก่อน VAT) */
+function dashInvComp(i){
+  if(i.type==='special') return {contract:0,part:0,ot:0,hol:0,sp:+i.up||0,up:+i.up||0,cnt:0,otMin:0,hd:0,hotMin:0};
+  return {contract:+i.contract||0,part:+i.part_amt||0,ot:+i.ot_amt||0,hol:(+i.hol_amt||0)+(+i.hol_ot||0),sp:0,up:+i.up||0,
+    cnt:+i.cnt||0,otMin:+i.othMin||0,hd:+i.hd||0,hotMin:+i.hotMin||0,rate:+i.rate||0,abs:+i.abs||0};
+}
+function dashCompSum(list){ const z={contract:0,part:0,ot:0,hol:0,sp:0,up:0,cnt:0,otMin:0,hd:0,hotMin:0,abs:0}; list.forEach(i=>{ const c=dashInvComp(i); Object.keys(z).forEach(k=>z[k]+=c[k]||0); }); Object.keys(z).forEach(k=>z[k]=r2(z[k])); return z; }
+/* เหตุผลหลักที่ยอดแผนกเปลี่ยน (เรียงตามผลกระทบมากสุด) */
+function dashWhy(a,b){
+  if(!b) return '<b>ใหม่</b> — เดือนก่อนไม่มี Invoice';
+  if(!a) return '<b style="color:#b42318">ยังไม่มี Invoice เดือนนี้</b>';
+  const ca=dashInvComp(a), cb=dashInvComp(b), out=[];
+  const dCon=r2(ca.contract-cb.contract);
+  if(Math.abs(dCon)>=1){
+    const t=[]; if(ca.cnt!==cb.cnt) t.push(`คน ${cb.cnt}→${ca.cnt}`); if(Math.abs(ca.rate-cb.rate)>=0.005) t.push(`อัตรา ${fmtNum(cb.rate)}→${fmtNum(ca.rate)}`);
+    out.push({v:dCon,t:(t.join(', ')||'ค่าจ้างตามสัญญา')});
+  }
+  const dPart=r2(ca.part-cb.part); if(Math.abs(dPart)>=1) out.push({v:dPart,t:`รายวัน ${cb.abs}→${ca.abs} วัน`});
+  const dOt=r2(ca.ot-cb.ot); if(Math.abs(dOt)>=1) out.push({v:dOt,t:`OT ${fmtOT(cb.otMin)}→${fmtOT(ca.otMin)} ชม.`});
+  const dHol=r2(ca.hol-cb.hol); if(Math.abs(dHol)>=1) out.push({v:dHol,t:`วันหยุด ${cb.hd}→${ca.hd} วัน${ca.hotMin||cb.hotMin?` · OT วันหยุด ${fmtOT(cb.hotMin)}→${fmtOT(ca.hotMin)} ชม.`:''}`});
+  if(!out.length) return '<span style="color:var(--muted)">เท่าเดิม</span>';
+  return out.sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)).map(x=>`${esc(x.t)} (${dashSigned(x.v)})`).join(' · ');
+}
+function dashPlantDetail(pk,mon){
+  const pm=prevMon(mon);
+  const invOf=m=>S.invoices.filter(i=>i.plant===pk&&(i.dt||'').startsWith(m));
+  const IA=invOf(mon), IB=invOf(pm), ca=dashCompSum(IA), cb=dashCompSum(IB);
+  // ส่วนประกอบ
+  const comp=DB_COMP.filter(c=>ca[c.k]||cb[c.k]).map(c=>{
+    const d=r2(ca[c.k]-cb[c.k]);
+    const unit=c.k==='ot'?`<div class="s" style="color:var(--muted)">${fmtOT(ca.otMin)} ชม. (${dashSigned((ca.otMin-cb.otMin),'h')} ชม.)</div>`
+      :c.k==='hol'?`<div class="s" style="color:var(--muted)">${ca.hd} วัน (เดือนก่อน ${cb.hd})</div>`
+      :c.k==='contract'?`<div class="s" style="color:var(--muted)">${ca.cnt} คน (เดือนก่อน ${cb.cnt})</div>`
+      :c.k==='part'?`<div class="s" style="color:var(--muted)">${ca.abs} วัน (เดือนก่อน ${cb.abs})</div>`:'';
+    return `<div style="--c:${c.c}"><div class="l">${c.l}</div><div class="v">${fmtNum(ca[c.k])}</div><div class="s">${dashSigned(d)} จาก ${fmtNum(cb[c.k])}</div>${unit}</div>`;
+  }).join('');
+  // แผนก
+  const depts=deptEntries(pk,false).map(([dk])=>dk);
+  [...IA,...IB].forEach(i=>{ if(i.type!=='special'&&!depts.includes(i.dept)) depts.push(i.dept); });
+  const rows=depts.map(dk=>{
+    const a=IA.find(i=>i.type!=='special'&&i.dept===dk), b=IB.find(i=>i.type!=='special'&&i.dept===dk);
+    if(!a&&!b&&deptOff(pk,dk)) return '';
+    const ua=+(a?.up||0), ub=+(b?.up||0), d=r2(ua-ub);
+    return {sort:-Math.abs(d),html:`<tr${!a&&!b?' style="color:var(--light)"':''}><td>${esc(CFG[pk]?.depts?.[dk]?.name||dk)}${deptOff(pk,dk)?' <span class="badge" style="background:#e5e7eb;color:#555">ปิดใช้</span>':''}${a&&invStatus(a)!=='confirmed'?' <span class="badge bg-gold">ร่าง</span>':''}</td>
+      <td class="num">${a?a.cnt:'-'}</td><td class="num">${a?fmtOT(+a.othMin||0):'-'}</td><td class="num">${a?(a.hd||0):'-'}</td>
+      <td class="num" style="font-weight:700">${a?fmtNum(ua):'-'}</td><td class="num" style="color:var(--muted)">${b?fmtNum(ub):'-'}</td>
+      <td class="num">${a||b?dashSigned(d):''}</td><td class="db-why">${a||b?dashWhy(a,b):'<span>ไม่มี Invoice ทั้ง 2 เดือน</span>'}</td></tr>`};
+  }).filter(Boolean).sort((x,y)=>x.sort-y.sort).map(x=>x.html);
+  const spA=IA.filter(i=>i.type==='special'), spB=IB.filter(i=>i.type==='special');
+  if(spA.length||spB.length){ const ua=r2(spA.reduce((s,i)=>s+(+i.up||0),0)), ub=r2(spB.reduce((s,i)=>s+(+i.up||0),0));
+    rows.push(`<tr><td>⭐ Special <small style="color:var(--muted)">${esc(spA.map(i=>i.title||i.no).join(', '))}</small></td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num" style="font-weight:700">${fmtNum(ua)}</td><td class="num" style="color:var(--muted)">${fmtNum(ub)}</td><td class="num">${dashSigned(ua-ub)}</td><td class="db-why">${spA.length} ใบ (เดือนก่อน ${spB.length} ใบ)</td></tr>`); }
+  // แนวโน้ม 12 เดือนของโรงงานนี้ แยกส่วนประกอบ
+  const ms=[]; let m=mon>todayISO().slice(0,7)?mon:todayISO().slice(0,7); for(let k=0;k<12;k++){ ms.unshift(m); m=prevMon(m); }
+  const data=ms.map(x=>dashCompSum(S.invoices.filter(i=>i.plant===pk&&(i.dt||'').startsWith(x))));
+  const mx=Math.max(1,...data.map(x=>x.up)), W=720,H=170,pl=6,pb=28,pt=18,bw=(W-pl*2)/12;
+  const short=x=>{ const [y,mo]=x.split('-'); return new Date(+y,+mo-1,1).toLocaleDateString('th-TH',{month:'short'})+' '+String(+y+543).slice(2); };
+  const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:860px;height:auto;font-family:inherit;background:#fff;border:1px solid var(--bord);border-radius:8px;display:block">
+    <line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="#cfd6e0"/>
+    ${ms.map((x,k)=>{ const X=pl+k*bw+bw*0.2, w=bw*0.6; let y=H-pb; const on=x===mon;
+      const segs=DB_COMP.map(c=>{ const h=(H-pb-pt)*data[k][c.k]/mx; if(h<=0) return ''; y-=h; return `<rect x="${X}" y="${y}" width="${w}" height="${h}" fill="${c.c}" opacity="${on?1:.8}"/>`; }).join('');
+      const tip=`${monthLabel(x)} — รวม ${fmtNum(data[k].up)} ฿ (ก่อน VAT)\n`+DB_COMP.filter(c=>data[k][c.k]).map(c=>`${c.l}: ${fmtNum(data[k][c.k])}`).join('\n');
+      return `<g class="db-bar" onclick="event.stopPropagation();document.getElementById('db-mon').value='${x}';renderDash()"><title>${esc(tip)}</title><rect x="${pl+k*bw}" y="${pt}" width="${bw}" height="${H-pb-pt}" fill="transparent"/>${segs}
+        ${data[k].up?`<text x="${X+w/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="#334">${data[k].up>=1e6?(data[k].up/1e6).toFixed(2)+'M':Math.round(data[k].up/1000)+'k'}</text>`:''}
+        ${on?`<rect x="${X-2}" y="${H-pb+2}" width="${w+4}" height="3" fill="#e0a800"/>`:''}
+        <text x="${X+w/2}" y="${H-pb+16}" text-anchor="middle" font-size="10.5" fill="${on?'#000':'#667'}" font-weight="${on?700:400}">${short(x)}</text></g>`; }).join('')}
+  </svg><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;margin-top:4px">${DB_COMP.map(c=>`<span><span style="display:inline-block;width:10px;height:10px;background:${c.c};border-radius:2px;vertical-align:-1px"></span> ${c.l}</span>`).join('')}</div>`;
+  const tot=r2(ca.up-cb.up);
+  return `<div style="font-size:12.5px;margin-bottom:6px">ยอดก่อน VAT (Up Total) <b>${fmtNum(ca.up)}</b> ฿ เทียบเดือนก่อน ${fmtNum(cb.up)} ฿ → <b>${dashSigned(tot)}</b> ฿</div>
+    ${comp?`<div class="db-comp">${comp}</div>`:''}
+    <h4>แยกตามแผนก <small style="font-weight:400;color:var(--muted)">(ยอดก่อน VAT · เรียงตามส่วนต่างมากสุด)</small></h4>
+    <div style="overflow-x:auto"><table class="dt" style="background:#fff"><thead><tr><th>แผนก</th><th class="num">คน</th><th class="num">OT ชม.</th><th class="num">วันหยุด</th><th class="num">เดือนนี้</th><th class="num">เดือนก่อน</th><th class="num">ส่วนต่าง</th><th>สาเหตุหลัก</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="8" style="color:var(--muted)">ไม่มีข้อมูล</td></tr>'}</tbody></table></div>
+    <h4>แนวโน้ม 12 เดือน — ${esc(CFG[pk]?.name||pk)} <small style="font-weight:400;color:var(--muted)">(ก่อน VAT แยกส่วนประกอบ · คลิกแท่งเพื่อดูเดือนนั้น)</small></h4>${svg}`;
 }
 function lfMatch(q,parts){ q=String(q||'').trim().toLowerCase(); if(!q) return true; const t=parts.join(' ').toLowerCase(); return q.split(/\s+/).every(w=>t.includes(w)); }
 function lfPlantOrder(){ return Object.keys(CFG); }
