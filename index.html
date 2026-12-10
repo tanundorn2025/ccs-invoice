@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-10d | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-10e | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -220,13 +220,20 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 .fcrd.dept-off>:not(.fhdr){display:none}
 .ts-dept-bar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:.6rem;padding:6px 8px 0;background:#e9ecef;border:1px solid #c9ced6;border-radius:var(--r) var(--r) 0 0;border-bottom:2px solid #217346}
 /* แท็บแบบชีตใน Excel */
-.sh-strip{display:flex;align-items:flex-end;gap:2px;overflow-x:auto;scrollbar-width:thin;max-width:100%}
+.sh-strip{display:flex;align-items:flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;max-width:100%;padding-top:3px;margin-bottom:-2px}
+.sh-add{align-self:center;margin:0 0 4px 6px;width:26px;height:26px;border:1px dashed #9aa3ae;border-radius:50%;background:#fff;color:#217346;font-size:15px;font-weight:700;cursor:pointer;line-height:1;flex:0 0 auto}
+.sh-add:hover{border-style:solid;border-color:#217346}
+.sh-menu{position:absolute;z-index:500;background:#fff;border:1px solid var(--bord);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:10px 12px;min-width:240px;font-size:13px}
+.sh-menu-h{font-weight:700;color:var(--navy);margin-bottom:6px}
+.sh-menu label{display:flex;align-items:center;gap:8px;padding:4px 2px;cursor:pointer}
+.sh-menu label small{color:var(--muted)}
+.sh-menu-f{display:flex;justify-content:flex-end;gap:6px;margin-top:8px;border-top:1px solid var(--bord);padding-top:8px}
 .sh-plant{align-self:center;font-size:11px;font-weight:700;color:#5f6b7a;padding:0 6px 4px 10px;white-space:nowrap;border-left:1px solid #b9c0ca;margin-left:4px}
 .sh-plant:first-child{border-left:0;margin-left:0;padding-left:2px}
-.sh-tab{position:relative;padding:6px 16px 7px;border:1px solid #c9ced6;border-bottom:0;border-radius:6px 6px 0 0;background:#f6f7f9;font-size:13px;font-family:inherit;color:#333;cursor:pointer;white-space:nowrap;margin-bottom:-2px;line-height:1.2}
+.sh-tab{position:relative;flex:0 0 auto;padding:6px 16px 7px;border:1px solid #c9ced6;border-bottom:0;border-radius:6px 6px 0 0;background:#f6f7f9;font-size:13px;font-family:inherit;color:#333;cursor:pointer;white-space:nowrap;line-height:1.2}
 .sh-tab:hover{background:#fff;color:#217346}
 .sh-tab.on{background:#fff;color:#217346;font-weight:700;border-color:#217346;border-width:2px 2px 0;padding:5px 15px 9px;z-index:1;box-shadow:0 -2px 0 #217346 inset}
-.sh-tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;background:#fff}
+.sh-tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:3px;background:#fff}
 .sh-tab .ok{color:#1a7f37;font-size:11px;margin-left:4px}
 .sh-tab .cf{margin-left:5px;background:#fdecea;color:#b42318;border-radius:99px;padding:0 6px;font-size:11px;font-weight:700}
 .sh-hint{font-size:11px;color:var(--muted);padding:0 4px 6px;margin-left:auto}
@@ -451,7 +458,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-10d</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-10e</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -2050,11 +2057,10 @@ function renderDeptBar(){
   const el=document.getElementById('ts-dept-bar'); if(!el) return;
   const plant=document.getElementById('tf-plant')?.value, cur=document.getElementById('tf-dept')?.value;
   const ds=document.getElementById('tf-ds')?.value, de=document.getElementById('tf-de')?.value||ds;
-  const g=plant&&tsPeerGroup(plant,cur), tabs=[];
+  const g=plant&&tsPeerGroup(plant), tabs=[];
   const add=(p,f)=>{ if(!CFG[p]) return; deptEntries(p).filter(([k,d])=>f(k)&&(!d.inactive||(p===plant&&k===cur))).forEach(([k,d])=>{ if(!tabs.some(t=>t.p===p&&t.d===k)) tabs.push({p,d:k,name:d.name||k}); }); };
   if(g) g.forEach(([p,d])=>add(p,k=>d==='*'||k===d)); else add(plant,()=>true);
   if(!tabs.some(t=>t.p===plant&&t.d===cur)) add(plant,k=>k===cur);
-  if(tabs.length<2){ el.innerHTML=''; return; }
   const mm=peerMineMap();
   let html='', lastP=null;
   tabs.forEach(({p,d,name})=>{
@@ -2064,6 +2070,7 @@ function renderDeptBar(){
     const tip=on?'ใบที่เปิดอยู่':(t?'มีใบบันทึกงวดนี้แล้ว — กดเพื่อเปิด':'ยังไม่มีใบบันทึกงวดนี้ — กดเพื่อเริ่มกรอก (ดึงชื่อจากงวดก่อน)')+(conf?` · ⚠️ คนเดียวกันมีวันทำงานวันเดียวกับใบที่เปิดอยู่ ${conf} ช่อง`:'');
     html+=`<button class="sh-tab${on?' on':''}${t?' saved':''}" onclick="switchTsSheet('${esc(p)}','${esc(d)}')" title="${esc(tip)}">${esc(name)}${t&&!on?'<span class="ok">✓</span>':''}${conf?`<span class="cf">⚠${conf}</span>`:''}</button>`;
   });
+  html+=`<button class="sh-add" onclick="tsGroupMenu(this)" title="เลือกโรงงานที่จะแสดงเป็นแท็บพร้อมกัน">＋</button>`;
   el.innerHTML=`<div class="sh-strip">${html}</div><span class="sh-hint">✓ = มีใบงวดนี้แล้ว · ⚠ = ชื่อซ้ำวันเดียวกับใบที่เปิดอยู่ · สลับแล้วระบบบันทึกใบเดิมให้อัตโนมัติ</span>`;
   el.querySelector('.sh-tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -2581,9 +2588,44 @@ function setOtDef(arr,idx,el){
 /* ---------- แท็บใบบันทึกเวลา (แบบชีตใน Excel) ----------
    กลุ่มที่สลับพนักงานกัน: แท็บของทุกแผนกในกลุ่มแสดงต่อกันในแถบเดียว กดเพื่อสลับไปกรอกใบนั้นในงวดเดียวกัน
    ['รหัสโรงงาน','รหัสแผนก' หรือ '*' = ทุกแผนก] — แก้กลุ่มได้ที่นี่                                      */
-const TS_PEER_GROUPS=[ [['PO','*'],['RP','*'],['HEAD','*']] ];
-function tsPeerMatch(m,p,d){ return m[0]===p&&(m[1]==='*'||m[1]===d); }
-function tsPeerGroup(p,d){ return TS_PEER_GROUPS.find(g=>g.some(m=>tsPeerMatch(m,p,d))); }
+/* โรงงานในแถบเดียวกัน: เลือกเองได้ที่ปุ่ม "＋" ท้ายแถบ (จำไว้ในเครื่องนี้)
+   ค่าเริ่มต้น = PO + RP (H.RP) + HEAD — จับจากรหัสหรือชื่อโรงงาน                     */
+const TS_GROUP_KEY='ts_sheet_group_v1';
+function tsDefaultGroup(){
+  const keys=Object.keys(CFG), nm=p=>String(CFG[p]?.name||'');
+  const pick=f=>keys.filter(p=>f(p,nm(p)));
+  const po  =pick((p,n)=>p==='PO'||/\bPO\b/i.test(n));
+  const rp  =pick((p,n)=>/^H?\.?RP$/i.test(p)||/(^|[\s.])RP\b/i.test(n));
+  const head=pick((p,n)=>p==='HEAD'||/\bHEAD\b/i.test(n));
+  return [...new Set([...po,...rp,...head])];
+}
+function tsGroupPlants(){
+  let v=null; try{ v=JSON.parse(localStorage.getItem(TS_GROUP_KEY)||'null'); }catch(e){}
+  return (Array.isArray(v)?v:tsDefaultGroup()).filter(p=>CFG[p]);
+}
+function tsSetGroupPlants(arr){ try{ localStorage.setItem(TS_GROUP_KEY,JSON.stringify(arr)); }catch(e){} renderDeptBar(); }
+function tsPeerGroup(p){ const g=tsGroupPlants(); return g.length>1&&g.includes(p)?g.map(x=>[x,'*']):null; }
+/* ปุ่ม ＋ : เลือกโรงงานที่จะแสดงเป็นแท็บพร้อมกัน */
+function tsGroupMenu(btn){
+  document.getElementById('sh-menu')?.remove();
+  const g=tsGroupPlants(), cur=document.getElementById('tf-plant')?.value;
+  const m=document.createElement('div'); m.id='sh-menu'; m.className='sh-menu';
+  m.innerHTML=`<div class="sh-menu-h">แสดงแท็บของโรงงาน (ดูพร้อมกัน)</div>`+
+    Object.keys(CFG).map(p=>`<label><input type="checkbox" value="${esc(p)}"${g.includes(p)?' checked':''}> ${esc(CFG[p]?.name||p)}${p===cur?' <small>(เปิดอยู่)</small>':''}</label>`).join('')+
+    `<div class="sh-menu-f"><button class="btn bo bsm" data-act="def">ค่าเริ่มต้น</button><button class="btn bp bsm" data-act="ok">ตกลง</button></div>`;
+  document.body.appendChild(m);
+  const r=btn.getBoundingClientRect();
+  m.style.top=(r.bottom+window.scrollY+4)+'px'; m.style.left=Math.max(8,Math.min(r.left+window.scrollX,window.scrollX+document.documentElement.clientWidth-m.offsetWidth-8))+'px';
+  const close=()=>{ m.remove(); document.removeEventListener('mousedown',out,true); };
+  const out=e=>{ if(!m.contains(e.target)&&e.target!==btn) close(); };
+  setTimeout(()=>document.addEventListener('mousedown',out,true),0);
+  m.addEventListener('click',e=>{
+    const a=e.target.dataset?.act; if(!a) return;
+    if(a==='def'){ try{localStorage.removeItem(TS_GROUP_KEY);}catch(x){} close(); renderDeptBar(); return; }
+    const sel=[...m.querySelectorAll('input:checked')].map(i=>i.value);
+    close(); tsSetGroupPlants(Object.keys(CFG).filter(p=>sel.includes(p)));
+  });
+}
 let _peerTimer=null;
 function schedulePeers(){ clearTimeout(_peerTimer); _peerTimer=setTimeout(()=>{ try{renderDeptBar();}catch(e){} },350); }
 /* ชื่อในใบที่เปิดอยู่ → วันที่มีวันทำงาน (ใช้หาการกรอกซ้ำกับใบอื่นในกลุ่ม) */
