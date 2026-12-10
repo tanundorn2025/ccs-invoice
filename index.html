@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-10c | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-10d | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -218,7 +218,20 @@ input[readonly]{background:#f8f9fb;color:var(--muted)}
 .db-pd h4{font-size:12.5px;margin:10px 0 5px;color:var(--navy)}
 .fcrd.dept-off>.fhdr{background:#8a94a3!important}
 .fcrd.dept-off>:not(.fhdr){display:none}
-.ts-dept-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:.6rem;padding:8px 10px;background:var(--surf2);border:1px solid var(--bord);border-radius:var(--r)}
+.ts-dept-bar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:.6rem;padding:6px 8px 0;background:#e9ecef;border:1px solid #c9ced6;border-radius:var(--r) var(--r) 0 0;border-bottom:2px solid #217346}
+/* แท็บแบบชีตใน Excel */
+.sh-strip{display:flex;align-items:flex-end;gap:2px;overflow-x:auto;scrollbar-width:thin;max-width:100%}
+.sh-plant{align-self:center;font-size:11px;font-weight:700;color:#5f6b7a;padding:0 6px 4px 10px;white-space:nowrap;border-left:1px solid #b9c0ca;margin-left:4px}
+.sh-plant:first-child{border-left:0;margin-left:0;padding-left:2px}
+.sh-tab{position:relative;padding:6px 16px 7px;border:1px solid #c9ced6;border-bottom:0;border-radius:6px 6px 0 0;background:#f6f7f9;font-size:13px;font-family:inherit;color:#333;cursor:pointer;white-space:nowrap;margin-bottom:-2px;line-height:1.2}
+.sh-tab:hover{background:#fff;color:#217346}
+.sh-tab.on{background:#fff;color:#217346;font-weight:700;border-color:#217346;border-width:2px 2px 0;padding:5px 15px 9px;z-index:1;box-shadow:0 -2px 0 #217346 inset}
+.sh-tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;background:#fff}
+.sh-tab .ok{color:#1a7f37;font-size:11px;margin-left:4px}
+.sh-tab .cf{margin-left:5px;background:#fdecea;color:#b42318;border-radius:99px;padding:0 6px;font-size:11px;font-weight:700}
+.sh-hint{font-size:11px;color:var(--muted);padding:0 4px 6px;margin-left:auto}
+.sh-tab:focus-visible{outline:2px solid #217346;outline-offset:1px}
+@media (max-width:760px){.sh-hint{margin-left:0;width:100%}}
 .ts-dept-bar:empty{display:none}
 .ts-dept-bar .dlab{font-size:12.5px;font-weight:700;color:var(--navy);margin-right:4px}
 .dchip{padding:5px 12px;border:1px solid var(--bord);border-radius:99px;background:#fff;font-size:13px;cursor:pointer;font-family:inherit;color:var(--text,#222)}
@@ -397,53 +410,6 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 .att input.ot-def::placeholder{color:#e8a8a8;font-weight:600}
 .att .nm{min-width:195px}
 @media print{.att input.ot-def{display:none!important}}
-/* ดูใบของแผนกที่สลับคนกัน (อ่านอย่างเดียว) */
-#ts-peers .peer-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;user-select:none}
-#ts-peers .peer-top .car{display:inline-block;transition:transform .15s;color:var(--muted)}
-#ts-peers.closed .peer-top .car{transform:rotate(-90deg)}
-#ts-peers.closed .peer-body{display:none}
-#ts-peers .peer-sub{font-size:12.5px;color:var(--muted)}
-#ts-peers .peer-warn{background:#fdecea;color:#b42318;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
-.peer-h .peer-st{font-size:12px;color:#1a6b3c}
-.peer-h .peer-act{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.peer-h .peer-act .btn{margin-left:0}
-.peer-tbl td{padding:1px}
-.peer-tbl td.pno,.peer-tbl th.pno{min-width:28px;font-weight:700;font-size:11px;position:sticky;left:0;z-index:2;background:#fff}
-.peer-tbl th.pno{background:#e4e7ec}
-.peer-tbl .pn{left:28px!important;min-width:200px}
-.peer-tbl .pn-wrap{display:flex;gap:3px;align-items:center}
-.peer-tbl input{font-family:'USfix','Sarabun',sans-serif;border:1px solid #d5d9e0;border-radius:3px;background:#fff;outline:none}
-.peer-tbl input:focus{border-color:var(--navy2);box-shadow:0 0 0 2px rgba(42,82,152,.18)}
-.peer-tbl .pn-in{flex:1;min-width:0;font-size:13px;padding:3px 5px}
-.peer-tbl .pn-in.same{color:var(--navy2);font-weight:700}
-.peer-tbl .pdef{width:38px;flex:0 0 38px;font-size:12px;font-weight:700;text-align:center;color:#c8060a;background:#fff8f8;border:1px dashed #e89090;padding:3px 1px}
-.peer-tbl .pdef::placeholder{color:#e8a8a8}
-.peer-tbl .pc-o,.peer-tbl .pc-d{display:block;width:32px;margin:1px auto;text-align:center;padding:1px 0}
-.peer-tbl .pc-o{height:17px;font-size:10px;color:#c8060a;border-color:#ffcccc}
-.peer-tbl .pc-d{height:22px;font-size:13px;font-weight:600}
-.peer-tbl td.wk input,.peer-tbl td.hd input{background:transparent}
-.peer-tbl input.bad{background:#ffe1e1!important;border:2px solid #c8060a!important}
-.peer-tbl input.conf{background:#ffe1e1!important;box-shadow:inset 0 0 0 2px #c8060a;font-weight:800}
-.peer-tbl td.p-ot{color:#c8060a;font-weight:700}.peer-tbl td.p-oth{color:#9b1c7c}.peer-tbl td.p-tot{font-weight:700}
-.peer-tbl td.p-ot,.peer-tbl td.p-h,.peer-tbl td.p-oth,.peer-tbl td.p-tot{min-width:40px;font-size:12px}
-.peer-tbl tr.psub td{background:#e4e7ec;font-weight:700;font-size:12px;height:24px}
-.peer-blk{border:1px solid var(--bord);border-radius:var(--r);margin-top:10px;overflow:hidden}
-.peer-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 12px;background:#eef3fa;font-size:13px;color:var(--navy)}
-.peer-h .peer-rng{color:var(--muted);font-size:12px}
-.peer-h .btn{margin-left:auto}
-.peer-scroll{overflow-x:auto}
-.peer-tbl{border-collapse:separate;border-spacing:0;font-size:12px;min-width:100%}
-.peer-tbl th,.peer-tbl td{border-right:1px solid var(--bord);border-bottom:1px solid var(--bord);text-align:center;padding:2px 1px;min-width:30px;height:30px;line-height:1.1}
-.peer-tbl th{background:#e4e7ec;font-size:11.5px;font-weight:700}
-.peer-tbl th.wk,.peer-tbl td.wk{background:#f8d4d4}
-.peer-tbl th.hd,.peer-tbl td.hd{background:#efe3c2}
-.peer-tbl .pn{position:sticky;left:0;z-index:2;background:#fff;text-align:left;padding:2px 8px;min-width:170px;white-space:nowrap;box-shadow:2px 0 4px rgba(0,0,0,.06)}
-.peer-tbl th.pn{background:#e4e7ec}
-.peer-tbl .pn.same{color:var(--navy2);font-weight:700}
-.peer-tbl .pn small{color:var(--muted);font-weight:400;margin-right:4px}
-.peer-tbl td i{display:block;font-style:normal;font-size:9.5px;color:#c8060a;font-weight:700}
-.peer-tbl td.out{background:repeating-linear-gradient(45deg,#f3f4f6 0 4px,#fff 4px 8px);color:transparent}
-.peer-tbl td.conf{background:#ffe1e1!important;box-shadow:inset 0 0 0 2px #c8060a;font-weight:800}
 
 /* ================================================
    UI: แท็บติดด้านบน · โฟกัสคีย์บอร์ด · รองรับจอเล็ก (แท็บเล็ต/มือถือ)
@@ -485,7 +451,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-10c</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-10d</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -590,9 +556,6 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
       <div id="ts-hscroll-inner" style="height:1px"></div>
     </div>
   </div>
-
-  <!-- ใบบันทึกเวลาของแผนกที่สลับพนักงานกัน (PO / RP / HEAD) — อ่านอย่างเดียว -->
-  <div id="ts-peers" class="card no-print" style="display:none"></div>
 
   <!-- Excel-style zoom slider มุมขวาล่าง (fixed) -->
   <div id="ts-zoom-fixed" class="no-print" style="display:none;position:fixed;bottom:16px;right:24px;z-index:500;background:#fff;border:1px solid #dde1e9;border-radius:8px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;align-items:center;gap:8px">
@@ -2082,35 +2045,72 @@ function onDeptChange(){
   window.addEventListener('beforeprint',clr);   // สั่งพิมพ์หน้าเว็บโดยตรง (Ctrl+P) → ล้างไฮไลต์ก่อน
   document.addEventListener('focusout',ev=>{ if(ev.target.closest&&ev.target.closest('#ts-out')) setTimeout(()=>{ if(!document.activeElement?.closest?.('#ts-out')) clr(); },0); });
 })();
-/* แถบเลือกแผนกด่วน (โรงงานเดียวกัน) — สลับไปกรอกแผนกอื่นในงวดเดียวกันได้ทันที */
+/* แถบแท็บใบบันทึกเวลา (แบบชีตใน Excel) — แผนกในโรงงานเดียวกัน + โรงงาน/แผนกในกลุ่มที่สลับพนักงานกัน */
 function renderDeptBar(){
   const el=document.getElementById('ts-dept-bar'); if(!el) return;
-  const plant=document.getElementById('tf-plant')?.value, cur=document.getElementById('tf-dept')?.value, ds=document.getElementById('tf-ds')?.value;
-  const depts=deptEntries(plant).filter(([k,d])=>!d.inactive||k===cur);
-  if(depts.length<2){ el.innerHTML=''; return; }
-  el.innerHTML=`<span class="dlab">🏷️ แผนก (${esc(CFG[plant]?.name||plant)}):</span>`+depts.map(([k,d])=>{
-    const saved=S.timesheets.some(t=>t.plant===plant&&t.dept===k&&t.ds===ds);
-    return `<button class="dchip${k===cur?' on':''}" onclick="switchTsDept('${esc(k)}')" title="${saved?'มีใบบันทึกงวดนี้แล้ว — กดเพื่อเปิด':'ยังไม่มีใบบันทึกงวดนี้ — กดเพื่อเริ่มกรอก'}">${esc(d.name)}${saved?'<span class="ok">✓</span>':''}</button>`;
-  }).join('')+`<span style="font-size:11.5px;color:var(--muted);margin-left:4px">✓ = บันทึกงวดนี้แล้ว · สลับแล้วระบบบันทึกแผนกเดิมให้อัตโนมัติ</span>`;
+  const plant=document.getElementById('tf-plant')?.value, cur=document.getElementById('tf-dept')?.value;
+  const ds=document.getElementById('tf-ds')?.value, de=document.getElementById('tf-de')?.value||ds;
+  const g=plant&&tsPeerGroup(plant,cur), tabs=[];
+  const add=(p,f)=>{ if(!CFG[p]) return; deptEntries(p).filter(([k,d])=>f(k)&&(!d.inactive||(p===plant&&k===cur))).forEach(([k,d])=>{ if(!tabs.some(t=>t.p===p&&t.d===k)) tabs.push({p,d:k,name:d.name||k}); }); };
+  if(g) g.forEach(([p,d])=>add(p,k=>d==='*'||k===d)); else add(plant,()=>true);
+  if(!tabs.some(t=>t.p===plant&&t.d===cur)) add(plant,k=>k===cur);
+  if(tabs.length<2){ el.innerHTML=''; return; }
+  const mm=peerMineMap();
+  let html='', lastP=null;
+  tabs.forEach(({p,d,name})=>{
+    if(p!==lastP){ html+=`<span class="sh-plant">${esc(CFG[p]?.name||p)}</span>`; lastP=p; }
+    const on=p===plant&&d===cur, t=ds?tsSheetFor(p,d,ds,de):null;
+    const conf=!on&&t?tsConfCount(t,mm):0;
+    const tip=on?'ใบที่เปิดอยู่':(t?'มีใบบันทึกงวดนี้แล้ว — กดเพื่อเปิด':'ยังไม่มีใบบันทึกงวดนี้ — กดเพื่อเริ่มกรอก (ดึงชื่อจากงวดก่อน)')+(conf?` · ⚠️ คนเดียวกันมีวันทำงานวันเดียวกับใบที่เปิดอยู่ ${conf} ช่อง`:'');
+    html+=`<button class="sh-tab${on?' on':''}${t?' saved':''}" onclick="switchTsSheet('${esc(p)}','${esc(d)}')" title="${esc(tip)}">${esc(name)}${t&&!on?'<span class="ok">✓</span>':''}${conf?`<span class="cf">⚠${conf}</span>`:''}</button>`;
+  });
+  el.innerHTML=`<div class="sh-strip">${html}</div><span class="sh-hint">✓ = มีใบงวดนี้แล้ว · ⚠ = ชื่อซ้ำวันเดียวกับใบที่เปิดอยู่ · สลับแล้วระบบบันทึกใบเดิมให้อัตโนมัติ</span>`;
+  el.querySelector('.sh-tab.on')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+/* บันทึกใบปัจจุบันก่อนสลับ (ถ้าบันทึกเองได้) — คืน false ถ้าผู้ใช้ยกเลิก */
+async function tsSaveBeforeSwitch(){
+  if(!(_tsDirty&&hasTsContent())) return true;
+  const plant=document.getElementById('tf-plant').value;
+  if(!autoSaveBlock()){ if(saveTS({silent:true})!==true) return false; showToast('💾 บันทึก '+(CFG[plant]?.depts?.[_curDept]?.name||'')+' แล้ว'); return true; }
+  return !!(await askSaveFirst('สลับใบบันทึกเวลา',true));
+}
+/* ชื่อ + OT อัตโนมัติ จากงวดล่าสุดก่อนหน้าของแผนกนั้น */
+function tsCopyNamesFrom(p,dk,ds){
+  const list=S.timesheets.filter(x=>x.plant===p&&x.dept===dk&&x.de<ds); if(!list.length) return false;
+  const latest=list.reduce((a,b)=>a.de>b.de?a:b);
+  const copy=(src,dst)=>src.forEach((r,i)=>{ if(dst[i]){ dst[i].name=r.name||''; if(r.otDef) dst[i].otDef=r.otDef; } else dst.push({...r,days:{},otDays:{},ot:'',h:'',oth:'',total:'',totalMin:0}); });
+  copy(latest.regRows||[],regRows); copy(latest.subRows||[],subRows); return true;
+}
+/* สลับไปใบของโรงงาน/แผนกอื่นในงวดเดียวกัน */
+async function switchTsSheet(p,dk){
+  const pEl=document.getElementById('tf-plant'), dEl=document.getElementById('tf-dept');
+  if(p===pEl.value) return switchTsDept(dk);
+  const ds=document.getElementById('tf-ds').value, de=document.getElementById('tf-de').value;
+  if(!(await tsSaveBeforeSwitch())) return;
+  const t=ds?tsSheetFor(p,dk,ds,de):null;
+  if(t){ useTS(t.id,true); renderDeptBar(); return; }
+  const hol=[...holidays];
+  pEl.value=p; dEl.innerHTML=getDeptOptions(p); dEl.value=dk; onDeptChange();
+  document.getElementById('tf-ds').value=ds; document.getElementById('tf-de').value=de;
+  holidays=hol;                                   // งวดเดียวกัน → ใช้วันหยุดพิเศษชุดเดิม
+  tsCopyNamesFrom(p,dk,ds);
+  keepHolidaysInRange(ds,de,true);
+  _lastDS=''; buildGrid(); _lastDS=ds; _lastDE=de;
+  markTsClean(true); renderDeptBar();
+  showToast(`📄 เริ่มใบ ${CFG[p]?.name||p} — ${CFG[p]?.depts?.[dk]?.name||dk} งวดเดียวกัน`);
 }
 async function switchTsDept(dk){
   const pEl=document.getElementById('tf-plant'), dEl=document.getElementById('tf-dept');
   if(dk===dEl.value) return;
   const plant=pEl.value, ds=document.getElementById('tf-ds').value, de=document.getElementById('tf-de').value;
   // บันทึกแผนกปัจจุบันให้เองถ้าบันทึกได้ (ไม่ต้องกดถาม) — ถ้าบันทึกเองไม่ได้ จึงถามเหมือนเดิม
-  if(_tsDirty&&hasTsContent()){
-    if(!autoSaveBlock()){ if(saveTS({silent:true})!==true) return; showToast('💾 บันทึก '+(CFG[plant]?.depts?.[_curDept]?.name||'')+' แล้ว'); }
-    else if(!(await askSaveFirst('สลับแผนก',true))) return;
-  }
-  const t=S.timesheets.find(x=>x.plant===plant&&x.dept===dk&&x.ds===ds);
+  if(!(await tsSaveBeforeSwitch())) return;
+  const t=ds?tsSheetFor(plant,dk,ds,de):null;
   if(t){ useTS(t.id,true); renderDeptBar(); return; }
   dEl.value=dk; onDeptChange();
   document.getElementById('tf-ds').value=ds; document.getElementById('tf-de').value=de;
   // รายชื่อจากงวดล่าสุดของแผนกนั้น (เฉพาะชื่อ)
-  const list=S.timesheets.filter(x=>x.plant===plant&&x.dept===dk&&x.de<ds);
-  if(list.length){ const latest=list.reduce((a,b)=>a.de>b.de?a:b);
-    const copyNames=(src,dst)=>src.forEach((r,i)=>{ if(dst[i]) dst[i].name=r.name||''; else dst.push({...r,days:{},otDays:{},ot:'',h:'',oth:'',total:'',totalMin:0}); });
-    copyNames(latest.regRows||[],regRows); copyNames(latest.subRows||[],subRows); }
+  tsCopyNamesFrom(plant,dk,ds);
   keepHolidaysInRange(ds,de,true);
   _lastDS=''; buildGrid(); _lastDS=ds; _lastDE=de;
   markTsClean(true); renderDeptBar();
@@ -2578,247 +2578,32 @@ function setOtDef(arr,idx,el){
   else if(v) showToast(`⏱️ ${who}: OT อัตโนมัติ ${v}${sk||' — จะเติมให้เมื่อกรอกวันทำงาน'}`);
 }
 
-/* ---------- ดูใบบันทึกเวลาของแผนกที่สลับพนักงานกัน (อ่านอย่างเดียว) ----------
-   กลุ่มเดียวกัน: PO (MAIN) · PO แผนก RP · โรงงาน RP (ถ้ามี) · HEAD OFFICE — ['รหัสโรงงาน','รหัสแผนก' หรือ '*' = ทุกแผนก]
-   แสดงใบที่บันทึกแล้วซึ่งทับช่วงวันที่ของใบที่เปิดอยู่ · ชื่อที่อยู่ในใบปัจจุบันด้วยเป็นตัวหนาสีน้ำเงิน
-   ช่องแดง = คนเดียวกันมีวันทำงานวันเดียวกันทั้งสองใบ (อาจกรอกซ้ำ)                                     */
-const TS_PEER_GROUPS=[ [['PO','MAIN'],['PO','RP'],['RP','*'],['HEAD','*']] ];
+/* ---------- แท็บใบบันทึกเวลา (แบบชีตใน Excel) ----------
+   กลุ่มที่สลับพนักงานกัน: แท็บของทุกแผนกในกลุ่มแสดงต่อกันในแถบเดียว กดเพื่อสลับไปกรอกใบนั้นในงวดเดียวกัน
+   ['รหัสโรงงาน','รหัสแผนก' หรือ '*' = ทุกแผนก] — แก้กลุ่มได้ที่นี่                                      */
+const TS_PEER_GROUPS=[ [['PO','*'],['RP','*'],['HEAD','*']] ];
 function tsPeerMatch(m,p,d){ return m[0]===p&&(m[1]==='*'||m[1]===d); }
 function tsPeerGroup(p,d){ return TS_PEER_GROUPS.find(g=>g.some(m=>tsPeerMatch(m,p,d))); }
-let _peerOpen=(()=>{try{return localStorage.getItem('ts_peer_open')!=='0';}catch(e){return true;}})();
 let _peerTimer=null;
-function schedulePeers(){ clearTimeout(_peerTimer); _peerTimer=setTimeout(renderTsPeers,350); }
-function togglePeers(){ _peerOpen=!_peerOpen; try{localStorage.setItem('ts_peer_open',_peerOpen?'1':'0');}catch(e){} document.getElementById('ts-peers')?.classList.toggle('closed',!_peerOpen); }
-/* ===== กรอกใบของแผนกในกลุ่มได้ในหน้าเดียวกัน =====
-   แก้ในช่องของกล่องนี้ = แก้ใบที่บันทึกไว้โดยตรง และบันทึกให้เองหลังหยุดพิมพ์ ~1 วินาที (ขึ้น Firebase ด้วยถ้าเชื่อมอยู่)
-   มีช่องผิดรูปแบบ → ยังไม่บันทึกจนกว่าจะแก้                                                                  */
-const _peerSaveT={}, _peerPend={}, _peerStatus={};
-function peerFind(id){ return _peerPend[id]||S.timesheets.find(x=>x.id===id); }
-function peerHol(t){ return new Set(t.holidays||[]); }
-function peerOff(t,k){ const d=new Date(k); return isSunday(d)||peerHol(t).has(k); }
-function peerCalc(t){
-  const hol=peerHol(t); let tOT=0,tOTH=0,tH=0;
-  [...(t.regRows||[]),...(t.subRows||[])].forEach(r=>{
-    const m=rowOtMin(r,hol); let h=0,norm=0;
-    Object.entries(r.days||{}).forEach(([k,v])=>{ v=String(v??'').trim(); if(!v) return;
-      if(peerOff(t,k)){ if(!/^[A-Za-z]$/.test(v)&&!dayCellError(v)&&parseFloat(v)>0) h++; }
-      else norm+=parseWorkToMin(v); });
-    r.ot=m.ot>0?fmtOT(m.ot):''; r.oth=m.oth>0?fmtOT(m.oth):''; r.h=h>0?h:''; r.total=minToDisplay(norm); r.totalMin=norm;
-    tOT+=m.ot; tOTH+=m.oth; tH+=h;
-  });
-  (t.regRows||[]).forEach(r=>{ const a=attendance(r,t); r.starOn=a.worked>0&&a.absent<=3; });
-  t.totalOT=fmtOT(tOT); t.totalH=tH; t.totalOTH=fmtOT(tOTH); t.totalOTMin=tOT; t.totalOTHMin=tOTH;
-}
-function peerBad(t){ let n=0; [...(t.regRows||[]),...(t.subRows||[])].forEach(r=>{
-  Object.values(r.days||{}).forEach(v=>{if(dayCellError(v)) n++;}); Object.values(r.otDays||{}).forEach(v=>{if(otCellError(v)) n++;});
-  if(r.otDef&&otCellError(r.otDef)) n++; }); return n; }
-/* ตัวอักษรพนักงานแทนในแถวประจำ — แบบเดียวกับ rebuildSubFill แต่ใช้ข้อมูลของใบนั้นเอง */
-function peerSubFill(t,k){
-  if(peerOff(t,k)) return;
-  const L=new Set((t.subRows||[]).map(r=>r.letter));
-  (t.regRows||[]).forEach(r=>{ if(L.has(String(r.days?.[k]||'').trim())) delete r.days[k]; });
-  if(!t.showSub) return;
-  const act=(t.subRows||[]).filter(r=>String(r.days?.[k]||'').trim()!=='');
-  const free=[]; (t.regRows||[]).forEach((r,i)=>{ const v=String(r.days?.[k]||'').trim(); if(!(v!==''&&!isNaN(parseFloat(v)))) free.push(i); });
-  act.forEach((sb,i)=>{ if(i<free.length) t.regRows[free[i]].days[k]=sb.letter; });
-}
-function peerSetStatus(id,txt){ _peerStatus[id]=txt; const el=document.querySelector(`#ts-peers [data-pst="${id}"]`); if(el) el.textContent=txt; }
-function peerQueueSave(id){
-  const t=peerFind(id); if(!t) return;
-  _peerPend[id]=t; clearTimeout(_peerSaveT[id]);
-  peerSetStatus(id,'✎ กำลังแก้ไข…');
-  _peerSaveT[id]=setTimeout(()=>peerSave(id),1000);
-}
-function peerSave(id){
-  clearTimeout(_peerSaveT[id]); delete _peerSaveT[id];
-  const t=_peerPend[id]; if(!t) return;
-  const bad=peerBad(t);
-  if(bad){ peerSetStatus(id,`⚠️ มีช่องผิดรูปแบบ ${bad} ช่อง — ยังไม่บันทึก`); return; }
-  delete _peerPend[id];
-  peerCalc(t);
-  t.savedAt=new Date().toLocaleString('th-TH');
-  const ix=S.timesheets.findIndex(x=>x.id===id);
-  if(ix>=0) S.timesheets[ix]=t; else S.timesheets.push(t);
-  persistLocal(); dbSaveTS(t,true);
-  _peerStatus[id]='✓ บันทึกแล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
-  renderSavedTS();
-}
-function flushPeerSaves(){ Object.keys(_peerPend).forEach(id=>peerSave(+id)); }
-window.addEventListener('pagehide',flushPeerSaves);
-window.addEventListener('beforeunload',flushPeerSaves);
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flushPeerSaves(); });
-
-/* แถวที่ id อยู่: sec r = ประจำ, s = แทน */
-function peerRow(t,sec,i){ return (sec==='r'?t.regRows:t.subRows)?.[i]; }
-function peerUpdTotals(t){
-  ['r','s'].forEach(sec=>(sec==='r'?t.regRows:t.subRows||[]).forEach((r,i)=>{
-    const tr=document.querySelector(`#ts-peers tr[data-pr="${t.id}|${sec}|${i}"]`); if(!tr) return;
-    tr.querySelector('.p-ot').textContent=r.ot||'-'; tr.querySelector('.p-h').textContent=r.h||'-';
-    tr.querySelector('.p-oth').textContent=r.oth||'-'; tr.querySelector('.p-tot').textContent=r.total||'-';
-    if(sec==='r'){ const no=tr.querySelector('.p-no'); if(no) no.textContent=(i+1)+(r.starOn?'*':''); }
-  }));
-}
+function schedulePeers(){ clearTimeout(_peerTimer); _peerTimer=setTimeout(()=>{ try{renderDeptBar();}catch(e){} },350); }
+/* ชื่อในใบที่เปิดอยู่ → วันที่มีวันทำงาน (ใช้หาการกรอกซ้ำกับใบอื่นในกลุ่ม) */
 function peerMineMap(){
   const c=curTsCtx(), keys=getDates(c.ds,c.de).map(dkey), mine=new Map();
   const hasW=v=>{ v=String(v??'').trim(); return v!==''&&!/^[A-Za-z]$/.test(v)&&parseFloat(v)>0; };
   [...regRows,...subRows].forEach(r=>{ const n=normName(r.name); if(!n) return; const st=mine.get(n)||new Set(); keys.forEach(k=>{ if(hasW(r.days?.[k])) st.add(k); }); mine.set(n,st); });
   return {mine,hasW};
 }
-function peerRefreshConf(){
-  const box=document.getElementById('ts-peers'); if(!box) return;
-  const {mine,hasW}=peerMineMap(); let n=0;
-  box.querySelectorAll('tr[data-pr]').forEach(tr=>{
-    const [id,sec,i]=tr.dataset.pr.split('|'); const t=peerFind(+id); const r=t&&peerRow(t,sec,+i); if(!r) return;
-    const my=mine.get(normName(r.name));
-    tr.querySelector('.pn-in')?.classList.toggle('same',!!my);
-    tr.querySelectorAll('input.pc-d').forEach(inp=>{ const k=inp.dataset.k; const cf=!!(my&&hasW(r.days?.[k])&&my.has(k)); inp.classList.toggle('conf',cf); if(cf) n++; });
-  });
-  const w=box.querySelector('.peer-warn'); if(w){ w.textContent=n?`⚠️ ซ้ำ ${n} ช่อง`:''; w.style.display=n?'':'none'; }
+/* ใบของแผนกนั้นในงวดนี้: วันเริ่มตรงกันก่อน ไม่งั้นใบที่ทับช่วงวันที่ */
+function tsSheetFor(p,d,ds,de){
+  return S.timesheets.find(x=>x.plant===p&&x.dept===d&&x.ds===ds)
+      ||S.timesheets.filter(x=>x.plant===p&&x.dept===d&&x.ds<=de&&x.de>=ds).sort((a,b)=>b.ds.localeCompare(a.ds))[0]||null;
 }
-function peerCellErr(inp){
-  const isOt=inp.classList.contains('pc-o')||inp.classList.contains('pdef');
-  const err=isOt?(inp.value.trim()?otCellError(inp.value):''):dayCellError(inp.value);
-  inp.classList.toggle('bad',!!err); inp.title=err||(isOt?'OT: 1.5 = 1 ชม. 30 นาที, 0.45 = 45 นาที':'');
-  return err;
-}
-/* พิมพ์ในช่องของกล่อง */
-document.addEventListener('input',e=>{
-  const inp=e.target; if(!inp?.dataset?.pf||!inp.closest('#ts-peers')) return;
-  const [id,sec,i,f,k]=inp.dataset.pf.split('|'); const t=peerFind(+id); const r=t&&peerRow(t,sec,+i); if(!r) return;
-  const v=inp.value;
-  if(f==='n'){ r.name=v; }
-  else if(f==='d'){
-    r.days=r.days||{}; if(v.trim()==='') delete r.days[k]; else r.days[k]=v;
-    peerCellErr(inp);
-    // OT อัตโนมัติ
-    const def=otDefOf(r);
-    if(def&&!peerOff(t,k)){
-      r.otDays=r.otDays||{}; const cur=String(r.otDays[k]??'').trim(); let nv=null;
-      if(isFullWorkVal(r.days[k])){ if(cur==='') nv=def; } else if(cur===def&&isAutoOt(r,k)) nv='';
-      if(nv!==null){ if(nv) r.otDays[k]=nv; else delete r.otDays[k]; autoMark(r,k,!!nv);
-        const o=inp.closest('td').querySelector('input.pc-o'); if(o){ o.value=nv; peerCellErr(o); } }
-    }
-    if(sec==='s'){ peerSubFill(t,k);
-      (t.regRows||[]).forEach((rr,ri)=>{ const el=document.querySelector(`#ts-peers input[data-pf="${id}|r|${ri}|d|${k}"]`); if(el&&el!==inp){ el.value=rr.days?.[k]||''; peerCellErr(el); } }); }
-  }
-  else if(f==='o'){ r.otDays=r.otDays||{}; if(v.trim()==='') delete r.otDays[k]; else r.otDays[k]=v; autoMark(r,k,false); peerCellErr(inp); }
-  else if(f==='def'){ peerCellErr(inp); return; }   // ใช้ค่าเมื่อออกจากช่อง (change)
-  peerCalc(t); peerUpdTotals(t); peerRefreshConf();
-  peerQueueSave(+id);
-});
-document.addEventListener('change',e=>{
-  const inp=e.target; if(!inp?.dataset?.pf||!inp.closest('#ts-peers')) return;
-  const [id,sec,i,f]=inp.dataset.pf.split('|'); if(f!=='def') return;
-  const t=peerFind(+id); const r=t&&peerRow(t,sec,+i); if(!r) return;
-  let v=inp.value.trim(); if(v.startsWith('.')) v='0'+v;
-  if(v&&(otCellError(v)||otToMin(v)<=0)){ inp.classList.add('bad'); inp.title=(otCellError(v)||'ใส่ค่ามากกว่า 0')+' — ตัวอย่าง: 0.5, 1, 1.5'; return; }
-  const old=otDefOf(r); r.otDef=v;
-  const {n,skip}=applyOtDefRow(r,old,v,k=>peerOff(t,k));
-  peerQueueSave(+id); renderTsPeers();
-  const sk=skip?` · ข้าม ${skip} วันที่มี OT อยู่แล้ว (ไม่บันทึกทับ)`:'';
-  if(n||skip) showToast(v?`⏱️ ${r.name||'แถว '+(+i+1)}: เติม OT ${v} ให้ ${n} วัน${sk}`:`ล้าง OT อัตโนมัติ ${n} วัน`);
-});
-/* ลูกศร/Enter เลื่อนช่องในกล่อง */
-document.addEventListener('keydown',e=>{
-  const el=e.target; if(!el?.dataset?.pf||!el.closest('#ts-peers')) return;
-  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.key)) return;
-  const tbl=el.closest('table'); const all=[...tbl.querySelectorAll('input[data-pf]')];
-  const R=+el.dataset.gr, C=+el.dataset.gc; let tr=R,tc=C;
-  if(e.key==='ArrowLeft'){ if(el.selectionStart>0) return; tc--; }
-  else if(e.key==='ArrowRight'){ if(el.selectionEnd<el.value.length) return; tc++; }
-  else if(e.key==='ArrowUp') tr--; else tr++;
-  const nx=all.find(x=>+x.dataset.gr===tr&&+x.dataset.gc===tc); if(!nx) return;
-  e.preventDefault(); nx.focus(); nx.select?.();
-});
-function peerAddRow(id,sec){
-  const t=peerFind(id); if(!t) return;
-  if(sec==='r') t.regRows.push({name:'',days:{},otDays:{},ot:'',h:'',oth:'',total:''});
-  else { t.subRows=t.subRows||[]; t.subRows.push({letter:String.fromCharCode(65+t.subRows.length),name:'',days:{},otDays:{},ot:'',h:'',oth:'',total:''}); }
-  peerQueueSave(id); renderTsPeers();
-}
-function peerDelRow(id,sec){
-  const t=peerFind(id); if(!t) return; const arr=sec==='r'?t.regRows:t.subRows; if(!arr?.length||(sec==='r'&&arr.length<=1)) return;
-  const r=arr[arr.length-1];
-  if((String(r.name||'').trim()||Object.values(r.days||{}).some(v=>String(v||'').trim()))&&!confirm(`ลบแถวสุดท้าย (${r.name||r.letter||arr.length}) ของใบนี้?`)) return;
-  arr.pop(); if(sec==='s') (t.regRows||[]).forEach(rr=>Object.keys(rr.days||{}).forEach(k=>{ if(rr.days[k]===r.letter) delete rr.days[k]; }));
-  peerQueueSave(id); renderTsPeers();
-}
-/* สร้างใบของแผนกในกลุ่มสำหรับงวดนี้ — ดึงชื่อ + OT อัตโนมัติจากงวดก่อนของแผนกนั้น */
-function peerCreate(plant,dept){
-  const c=curTsCtx(); if(!c.ds||!c.de) return;
-  if(S.timesheets.some(t=>t.plant===plant&&t.dept===dept&&t.ds<=c.de&&t.de>=c.ds)){ schedulePeers(); return; }
-  const prev=S.timesheets.filter(t=>t.plant===plant&&t.dept===dept&&t.ds<c.ds).sort((a,b)=>b.ds.localeCompare(a.ds))[0];
-  const w=Math.max(1,parseInt(CFG[plant]?.depts?.[dept]?.workers)||1);
-  const mk=(r,letter)=>({...(letter?{letter}:{}),name:r?.name||'',otDef:r?.otDef||'',days:{},otDays:{},ot:'',h:'',oth:'',total:''});
-  const reg=prev?.regRows?.length?prev.regRows.map(r=>mk(r)):Array.from({length:w},()=>mk());
-  const sub=prev?.subRows?.length?prev.subRows.map((r,i)=>mk(r,r.letter||String.fromCharCode(65+i))):[mk(null,'A'),mk(null,'B')];
-  const t={id:Date.now(),plant,dept,ds:c.ds,de:c.de,key:tsKey(plant,dept,c.ds),regRows:reg,subRows:sub,holidays:[...holidays],
-    remark:'',showSub:!!prev?.showSub,shortAck:'',savedAt:new Date().toLocaleString('th-TH')};
-  peerCalc(t); S.timesheets.push(t); persistLocal(); dbSaveTS(t,true);
-  _peerStatus[t.id]='✓ สร้างใบแล้ว';
-  showToast(`➕ สร้างใบ ${CFG[plant]?.name||plant} — ${CFG[plant]?.depts?.[dept]?.name||dept} งวดนี้แล้ว${prev?' (ดึงชื่อจากงวดก่อน)':''}`);
-  renderSavedTS(); renderTsPeers();
-}
-function renderTsPeers(){
-  const box=document.getElementById('ts-peers'); if(!box) return;
-  const c=curTsCtx(), g=c.plant&&tsPeerGroup(c.plant,c.dept);
-  if(!g||!c.ds||!c.de||c.ds>c.de){ box.style.display='none'; box.innerHTML=''; return; }
-  // จำตำแหน่ง focus/เลื่อน ก่อนวาดใหม่
-  const ae=document.activeElement, aeKey=ae&&box.contains(ae)?ae.dataset.pf:null, aeSel=aeKey?[ae.selectionStart,ae.selectionEnd]:null;
-  const scr={}; box.querySelectorAll('.peer-scroll[data-sid]').forEach(el=>scr[el.dataset.sid]=el.scrollLeft);
-
-  const inGrp=(p,d)=>g.some(m=>tsPeerMatch(m,p,d));
-  const peers=S.timesheets.filter(t=>!(t.plant===c.plant&&t.dept===c.dept)&&inGrp(t.plant,t.dept)&&t.ds<=c.de&&t.de>=c.ds)
-    .map(t=>_peerPend[t.id]||t)
-    .sort((a,b)=>(a.plant+'|'+a.dept).localeCompare(b.plant+'|'+b.dept)||a.ds.localeCompare(b.ds));
-  const dates=getDates(c.ds,c.de), keys=dates.map(dkey);
-  const {mine,hasW}=peerMineMap();
-  const pName=p=>CFG[p]?.name||p, dName=(p,d)=>CFG[p]?.depts?.[d]?.name||d;
-  // แผนกในกลุ่ม (ตามที่มีอยู่จริงในการตั้งค่า)
-  const members=[]; g.forEach(([p,d])=>{ if(!CFG[p]) return; (d==='*'?Object.keys(CFG[p].depts||{}):[d]).forEach(dd=>{
-    if(CFG[p].depts?.[dd]&&!(p===c.plant&&dd===c.dept)&&!members.some(m=>m[0]===p&&m[1]===dd)) members.push([p,dd]); }); });
-  const missing=members.filter(([p,d])=>!peers.some(t=>t.plant===p&&t.dept===d));
-  let conf=0;
-  const blocks=peers.map(t=>{
-    const tHol=peerHol(t), dc=d=>isSunday(d)?'wk':tHol.has(dkey(d))?'hd':'';
-    let gr=0;
-    const rowHtml=(r,sec,i)=>{
-      const n=normName(r.name), my=n&&mine.get(n), base=`${t.id}|${sec}|${i}`, R=gr; gr+=2;
-      let tr=`<tr data-pr="${base}"><td class="pno"><span class="p-no">${sec==='r'?(i+1)+(r.starOn?'*':''):esc(r.letter||'')}</span></td>
-        <td class="pn"><div class="pn-wrap"><input class="pn-in${my?' same':''}" data-pf="${base}|n" data-gr="${R+1}" data-gc="0" value="${esc(r.name||'')}" placeholder="${sec==='r'?'ชื่อ-นามสกุล '+(i+1):esc(r.letter||'')}" autocomplete="off"${my?' title="ชื่อนี้อยู่ในใบที่เปิดอยู่ด้วย"':''}>`+
-        `<input class="pdef${r.otDef&&otCellError(r.otDef)?' bad':''}" data-pf="${base}|def" data-gr="${R}" data-gc="0" maxlength="5" inputmode="decimal" placeholder="OT" value="${esc(r.otDef||'')}" title="OT อัตโนมัติ เมื่อกรอกวันทำงานปกติเต็มวัน (เช่น 0.5, 1, 1.5)"></div></td>`;
-      dates.forEach((d,j)=>{
-        const k=keys[j];
-        if(k<t.ds||k>t.de){ tr+='<td class="out"></td>'; return; }
-        const v=String(r.days?.[k]??''), ot=String(r.otDays?.[k]??'');
-        const cf=!!(my&&hasW(v)&&my.has(k)); if(cf) conf++;
-        tr+=`<td class="${dc(d)}" ><input class="pc-o${otCellError(ot)?' bad':''}" data-pf="${base}|o|${k}" data-k="${k}" data-gr="${R}" data-gc="${j+1}" maxlength="5" inputmode="decimal" value="${esc(ot)}">`+
-            `<input class="pc-d${dayCellError(v)?' bad':''}${cf?' conf':''}" data-pf="${base}|d|${k}" data-k="${k}" data-gr="${R+1}" data-gc="${j+1}" maxlength="6" value="${esc(v)}"${cf?' title="ซ้ำ: คนนี้มีวันทำงานวันเดียวกันในใบที่เปิดอยู่"':''}></td>`;
-      });
-      return tr+`<td class="p-ot">${r.ot||'-'}</td><td class="p-h">${r.h||'-'}</td><td class="p-oth">${r.oth||'-'}</td><td class="p-tot">${r.total||'-'}</td></tr>`;
-    };
-    const head=`<tr><th class="pno">No.</th><th class="pn">ชื่อ - นามสกุล <span style="font-weight:400;color:var(--muted)">/ OT อัตโนมัติ</span></th>`+
-      dates.map(d=>`<th class="${dc(d)}">${fmtDay(d)}</th>`).join('')+'<th>O.T.</th><th>H</th><th>O.T.H</th><th>Total</th></tr>';
-    const subHead=`<tr class="psub"><td></td><td class="pn">พนักงานแทน, สำรอง${t.showSub?'':' <span style="font-weight:400;color:var(--muted)">(ไม่แสดงตัวอักษรในแถวประจำ)</span>'}</td><td colspan="${dates.length+4}"></td></tr>`;
-    const body=(t.regRows||[]).map((r,i)=>rowHtml(r,'r',i)).join('')+subHead+(t.subRows||[]).map((r,i)=>rowHtml(r,'s',i)).join('');
-    return `<div class="peer-blk"><div class="peer-h"><b>${esc(pName(t.plant))} — ${esc(dName(t.plant,t.dept))}</b><span class="peer-rng">งวด ${esc(rangeText(t.ds,t.de))}</span>
-      <span class="peer-st" data-pst="${t.id}">${esc(_peerStatus[t.id]||'')}</span>
-      <span class="peer-act"><button class="btn bo bsm" onclick="peerAddRow(${t.id},'r')" title="เพิ่มแถวพนักงานประจำ">+ ประจำ</button><button class="btn bo bsm" onclick="peerAddRow(${t.id},'s')" title="เพิ่มแถวพนักงานแทน">+ แทน</button><button class="btn bo bsm" onclick="peerDelRow(${t.id},'s')" title="ลบแถวพนักงานแทนแถวสุดท้าย">− แทน</button>
-      <button class="btn bo bsm" onclick="flushPeerSaves();useTS(${t.id})" title="เปิดใบนี้เต็มหน้า (ตั้งวันหยุด/หมายเหตุ/พิมพ์)">↗ เปิดเต็มหน้า</button></span></div>
-      <div class="peer-scroll" data-sid="${t.id}"><table class="peer-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
-  }).join('');
-  const createBtns=missing.map(([p,d])=>`<button class="btn ba bsm" onclick="peerCreate('${p}','${d}')">+ สร้างใบ ${esc(pName(p))} — ${esc(dName(p,d))} งวดนี้</button>`).join(' ');
-  box.style.display='';
-  box.classList.toggle('closed',!_peerOpen);
-  box.innerHTML=`<div class="peer-top" onclick="togglePeers()"><span class="car">▾</span>
-      <div class="ct"><div class="ci">🔁</div>ใบบันทึกเวลาที่สลับพนักงานกัน</div>
-      <span class="peer-sub">${esc(members.map(([p,d])=>pName(p)+' — '+dName(p,d)).join(' · '))} · ช่วง ${esc(rangeText(c.ds,c.de))} · กรอกได้เลย บันทึกให้อัตโนมัติ</span>
-      <span class="peer-warn"${conf?'':' style="display:none"'}>${conf?`⚠️ ซ้ำ ${conf} ช่อง`:''}</span></div>
-    <div class="peer-body">${blocks}
-      ${createBtns?`<div class="brow" style="margin-top:10px">${createBtns}</div>`:''}
-      ${blocks?'<div style="font-size:11.5px;color:var(--muted);margin-top:6px">ช่องบน (แดง) = OT · ช่องล่าง = วันทำงาน · <b style="color:var(--navy2)">ชื่อสีน้ำเงิน</b> = อยู่ในใบที่เปิดอยู่ด้วย · ช่องกรอบแดง = คนเดียวกันมีวันทำงานวันเดียวกันทั้งสองใบ · ลายเทา = นอกงวดของใบนั้น · วันหยุดพิเศษ/หมายเหตุของใบนั้น แก้ที่ "↗ เปิดเต็มหน้า"</div>':''}</div>`;
-  Object.entries(scr).forEach(([sid,x])=>{ const el=box.querySelector(`.peer-scroll[data-sid="${sid}"]`); if(el) el.scrollLeft=x; });
-  if(aeKey){ const el=box.querySelector(`input[data-pf="${aeKey}"]`); if(el){ el.focus({preventScroll:true}); try{ el.setSelectionRange(aeSel[0],aeSel[1]); }catch(e){} } }
+/* จำนวนช่องที่คนเดียวกันมีวันทำงานวันเดียวกัน ทั้งใบที่เปิดอยู่และใบ t */
+function tsConfCount(t,mm){
+  let n=0; const {mine,hasW}=mm;
+  [...(t.regRows||[]),...(t.subRows||[])].forEach(r=>{ const my=mine.get(normName(r.name)); if(!my) return;
+    Object.entries(r.days||{}).forEach(([k,v])=>{ if(my.has(k)&&hasW(v)) n++; }); });
+  return n;
 }
 function setOtDayOrig(arr,idx,key,val){ if(!arr[idx].otDays) arr[idx].otDays={}; arr[idx].otDays[key]=val; }
 
@@ -3808,7 +3593,6 @@ function hasGridData(){
 }
 
 function useTS(id,force){
-  flushPeerSaves();
   const t=S.timesheets.find(x=>x.id===id);
   if(!t) return;
   if(!force){ askSaveFirst('เปิดงวด '+rangeText(t.ds,t.de),true).then(ok=>{if(ok) useTS(id,true);}); return; }
