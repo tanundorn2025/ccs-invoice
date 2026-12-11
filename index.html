@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-10f | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-11a | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -454,13 +454,20 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
   #ts-zoom-fixed{right:8px!important;bottom:8px!important}
   input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{font-size:16px}  /* iOS: ไม่ซูมเองตอนแตะช่องกรอก */
 }
+/* Real-time */
+.rt-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:rgba(80,200,120,.22);color:#c8f5d6;font-size:11px;font-weight:700}
+#ts-out input.rt-conf{background:#f1e4ff!important;box-shadow:inset 0 0 0 2px #7c3aed!important;color:#4c1d95!important}
+.rt-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99998;background:#4c1d95;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.3);font-size:13px;max-width:min(920px,94vw);line-height:1.6}
+.rt-bar button{margin-left:8px;padding:5px 12px;border:0;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit}
+.rt-bar button[data-a=mine]{background:#f5b700;color:#1f2937}
+.rt-bar button[data-a=theirs]{background:#fff;color:#4c1d95}
 </style>
 </head>
 <body>
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-10f</span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-11a</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -2532,6 +2539,7 @@ function buildGrid(){
   applyZoom(curZ);
   setTimeout(initScrollSync,150);
   schedulePeers();
+  if(_tsConflict) tsMarkConflicts();
 }
 
 /* ============================================================
@@ -3010,7 +3018,7 @@ function markTsClean(fresh){
   _tsDirty=false; _tsAutoNote='';
   clearTimeout(_tsAutoTimer); clearTimeout(_tsDraftTimer);
   clearDraft();
-  if(fresh) _tsSavedAt=null;
+  if(fresh){ _tsSavedAt=null; if(typeof _tsBase!=='undefined'){ _tsBase=null; _tsConflict=null; tsConflictBar(); } }
   updateTsStatus();
 }
 function setAutoSave(on){
@@ -3038,6 +3046,7 @@ function autoSaveBlock(){
 function autoSaveTS(){
   clearTimeout(_tsAutoTimer);
   if(!_tsDirty||!TS_AUTOSAVE) return;
+  if(_tsConflict){ _tsAutoNote='รอเลือกค่าในช่องที่ชนกับเครื่องอื่น'; updateTsStatus(); return; }
   const why=autoSaveBlock();
   if(why){ _tsAutoNote=why; updateTsStatus(); return; }
   saveTS({silent:true});
@@ -3185,6 +3194,11 @@ document.addEventListener('input',e=>{ if(e.target?.closest&&e.target.closest('#
    ============================================================ */
 function saveTS(opts){
   const silent=!!(opts&&opts.silent);
+  if(_tsConflict){
+    if(silent) return false;
+    if(!confirm('มีช่องที่กรอกต่างจากเครื่องอื่น (กรอบม่วง)\nกด OK = ใช้ค่าของคุณในช่องเหล่านั้น แล้วบันทึก')) return false;
+    _tsConflict=null; tsConflictBar(); tsMarkConflicts();
+  }
   const plant=document.getElementById('tf-plant').value;
   const dept=document.getElementById('tf-dept').value;
   const ds=document.getElementById('tf-ds').value;
@@ -3245,7 +3259,9 @@ function saveTS(opts){
   _curPlant=plant; _curDept=dept;
   persistLocal();
   renderSavedTS();
-  dbSaveTS(rec,silent);
+  // ฉบับที่ตารางนี้อ้างอิง (ใช้ตรวจว่ามีเครื่องอื่นบันทึกแทรกหรือไม่)
+  const _baseAt=_tsBase&&(_tsBase.id===rec.id||_tsBase.key===rec.key)?_tsBase.at:((_prevRec&&_prevRec.id===rec.id)?(_prevRec.updatedAt||0):0);
+  dbSaveTSChecked(rec,silent,_baseAt);
   _tsSavedAt=new Date();
   markTsClean();
   if(silent) return true;
@@ -3671,6 +3687,7 @@ function useTS(id,force){
   renderSavedTS();
   _tsSavedAt=null;
   markTsClean(true);
+  _tsConflict=null; tsConflictBar(); tsSetBase(t);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -6855,6 +6872,174 @@ async function dbDeleteTS(id){
   }catch(e){ console.error('dbDeleteTS:',e.message); }
 }
 
+/* =====================================================================
+   REAL-TIME ใบบันทึกเวลา (Firestore onSnapshot)
+   - เครื่องอื่นบันทึก → รายการ/แท็บ ✓ ⚠ อัปเดตเองทันที
+   - ใบที่เปิดอยู่ถูกบันทึกจากเครื่องอื่น:
+       ไม่ได้แก้อะไร → โหลดของใหม่ให้เอง (คงตำแหน่งเคอร์เซอร์)
+       กำลังแก้อยู่  → รวมข้อมูลรายช่อง (3-way): ช่องที่เราแก้ใช้ของเรา ช่องอื่นรับของเครื่องอื่น
+                       ถ้าแก้ช่องเดียวกันคนละค่า → ไฮไลต์ช่องนั้น + พักบันทึกอัตโนมัติจนกว่าจะเลือก
+   - ก่อนบันทึกตรวจฉบับบน Database อีกครั้ง กันบันทึกทับของที่เพิ่งเข้ามา
+   ===================================================================== */
+var _tsLiveUnsub=null, _tsBase=null, _tsConflict=null;
+function tsSetBase(t){
+  _tsBase=t?{id:t.id,key:t.key,at:t.updatedAt||0,data:JSON.parse(JSON.stringify({regRows:t.regRows||[],subRows:t.subRows||[],holidays:t.holidays||[],remark:t.remark||'',showSub:!!t.showSub}))}:null;
+}
+function tsOpenKey(){ return tsKey(document.getElementById('tf-plant').value,document.getElementById('tf-dept').value,document.getElementById('tf-ds').value); }
+function tsIsOpen(t){ return !!t&&((_loadedTsId&&t.id===_loadedTsId)||t.key===tsOpenKey()); }
+function tsEditorCapture(){
+  const all=[...document.querySelectorAll('#ts-out input')], ae=document.activeElement, i=all.indexOf(ae);
+  return {f:i<0?null:{i,s:ae.selectionStart,e:ae.selectionEnd},x:[...document.querySelectorAll('#ts-out .att-outer')].map(o=>o.scrollLeft),y:window.scrollY};
+}
+function tsEditorRestore(c){
+  document.querySelectorAll('#ts-out .att-outer').forEach((o,i)=>{ if(c.x[i]!=null) o.scrollLeft=c.x[i]; });
+  window.scrollTo(window.scrollX,c.y);
+  if(c.f){ const el=document.querySelectorAll('#ts-out input')[c.f.i]; if(el){ el.focus({preventScroll:true}); try{ el.setSelectionRange(c.f.s,c.f.e); }catch(e){} } }
+}
+/* ใส่ข้อมูลลงตารางที่เปิดอยู่ โดยไม่เลื่อนหน้า/ไม่เปลี่ยนแท็บ */
+function tsApplyToEditor(t,d){
+  const c=tsEditorCapture();
+  regRows=JSON.parse(JSON.stringify(d.regRows||[])); subRows=JSON.parse(JSON.stringify(d.subRows||[]));
+  holidays=[...(d.holidays||[])]; tsRemark=d.remark||''; tsShowSub=!!d.showSub;
+  if(t){ _loadedTsId=t.id; if(t.de&&document.getElementById('tf-de').value!==t.de){ document.getElementById('tf-de').value=t.de; _lastDE=t.de; } }
+  try{ renderHolidays(); }catch(e){}
+  buildGrid();
+  regRows.forEach((_,i)=>recalcRow(regRows,i,null)); subRows.forEach((_,i)=>recalcRow(subRows,i,null));
+  tsEditorRestore(c);
+}
+/* รวม 3 ทาง: base = ฉบับที่เราเปิดมา, mine = ในตาราง, theirs = ฉบับใหม่จากเครื่องอื่น */
+function tsMerge(base,mine,theirs){
+  const conf=[]; const sv=v=>String(v??'').trim();
+  const pick=(b,m,t,where)=>{ if(sv(m)===sv(b)) return t; if(sv(t)===sv(b)||sv(t)===sv(m)) return m; conf.push({...where,mine:sv(m),theirs:sv(t)}); return m; };
+  const rows=(sec,B=[],M=[],T=[])=>{
+    const out=[];
+    for(let i=0;i<Math.max(M.length,T.length);i++){
+      const b=B[i]||{}, m=M[i], t=T[i];
+      if(!m){ out.push(JSON.parse(JSON.stringify(t))); continue; }
+      if(!t){ out.push(m); continue; }
+      const r={...t,...m};
+      r.name=pick(b.name,m.name,t.name,{sec,i,f:'name'});
+      r.otDef=pick(b.otDef,m.otDef,t.otDef,{sec,i,f:'otDef'});
+      r.starOn=(m.starOn!==b.starOn)?m.starOn:t.starOn;
+      ['days','otDays'].forEach(f=>{
+        const ks=new Set([...Object.keys(b[f]||{}),...Object.keys(m[f]||{}),...Object.keys(t[f]||{})]); r[f]={};
+        ks.forEach(k=>{ const v=pick(b[f]?.[k],m[f]?.[k],t[f]?.[k],{sec,i,f,k}); if(sv(v)!=='') r[f][k]=v; });
+      });
+      out.push(r);
+    }
+    return out;
+  };
+  const bh=new Set(base.holidays||[]), mh=new Set(mine.holidays||[]);
+  const hol=new Set(theirs.holidays||[]);
+  mh.forEach(h=>{ if(!bh.has(h)) hol.add(h); }); bh.forEach(h=>{ if(!mh.has(h)) hol.delete(h); });
+  return {regRows:rows('r',base.regRows,mine.regRows,theirs.regRows),subRows:rows('s',base.subRows,mine.subRows,theirs.subRows),
+    holidays:[...hol].sort(),remark:pick(base.remark,mine.remark,theirs.remark,{f:'remark'}),showSub:(!!mine.showSub!==!!base.showSub)?!!mine.showSub:!!theirs.showSub,conf};
+}
+function tsMarkConflicts(){
+  document.querySelectorAll('#ts-out .rt-conf').forEach(e=>{ e.classList.remove('rt-conf'); });
+  if(!_tsConflict) return;
+  const trs={r:[...document.querySelectorAll('#ts-out tbody tr')].filter(tr=>tr.querySelector('[oninput*="setDay(regRows,"]')),
+             s:[...document.querySelectorAll('#ts-out tbody tr')].filter(tr=>tr.querySelector('[oninput*="setDay(subRows,"]'))};
+  _tsConflict.conf.forEach(c=>{
+    const tr=trs[c.sec]?.[c.i]; if(!tr) return;
+    let el=null;
+    if(c.f==='name') el=tr.querySelector('input.nm-in'); else if(c.f==='otDef') el=tr.querySelector('input.ot-def');
+    else if(c.k) el=tr.querySelector(`td[data-key="${c.k}"] input.dc${c.f==='otDays'?'.dc-ot-in':':not(.dc-ot-in)'}`);
+    if(el){ el.classList.add('rt-conf'); el.title=`เครื่องอื่นกรอก: "${c.theirs||'(ว่าง)'}" · ของคุณ: "${c.mine||'(ว่าง)'}"`; }
+  });
+}
+function tsConflictBar(){
+  document.getElementById('rt-bar')?.remove();
+  if(!_tsConflict) return;
+  const n=_tsConflict.conf.length, d=document.createElement('div'); d.id='rt-bar'; d.className='rt-bar no-print';
+  d.innerHTML=`⚠️ มีคนบันทึกใบนี้จากเครื่องอื่นพร้อมกัน — รวมข้อมูลให้แล้ว แต่มี <b>${n} ช่อง</b> ที่กรอกต่างกัน (กรอบม่วง) · หยุดบันทึกอัตโนมัติไว้ก่อน
+    <button data-a="mine">ใช้ค่าของฉัน แล้วบันทึก</button><button data-a="theirs">ใช้ค่าของเครื่องอื่น</button>`;
+  d.addEventListener('click',e=>{ const a=e.target.dataset?.a; if(a) tsResolveConflict(a); });
+  document.body.appendChild(d);
+}
+function tsResolveConflict(which){
+  const c=_tsConflict; if(!c) return;
+  if(which==='theirs'){
+    c.conf.forEach(x=>{
+      if(x.f==='remark'){ tsRemark=x.theirs; return; }
+      const r=(x.sec==='r'?regRows:subRows)[x.i]; if(!r) return;
+      if(x.f==='name'||x.f==='otDef') r[x.f]=x.theirs;
+      else { r[x.f]=r[x.f]||{}; if(x.theirs) r[x.f][x.k]=x.theirs; else delete r[x.f][x.k]; }
+    });
+  }
+  _tsConflict=null; tsConflictBar();
+  tsApplyToEditor(null,{regRows,subRows,holidays,remark:tsRemark,showSub:tsShowSub});
+  markTsDirty();
+  if(saveTS({silent:true})===true) showToast('💾 บันทึกแล้ว ('+(which==='mine'?'ใช้ค่าของคุณ':'ใช้ค่าของเครื่องอื่น')+'ในช่องที่ชนกัน)');
+}
+/* ใบที่เปิดอยู่มีฉบับใหม่จาก Database */
+function tsOnRemoteOpen(t){
+  const sameBase=!!_tsBase&&(_tsBase.id===t.id||_tsBase.key===t.key);
+  if(sameBase&&(t.updatedAt||0)<=_tsBase.at) return;
+  const who='🔄 รับข้อมูลใบนี้จากเครื่องอื่น';
+  if(!_tsDirty&&!_tsConflict){
+    tsApplyToEditor(t,t); tsSetBase(t); _tsSavedAt=new Date(); markTsClean();
+    showToast(who); return;
+  }
+  const base=sameBase?_tsBase.data:{regRows:[],subRows:[],holidays:[],remark:'',showSub:false};
+  const mine={regRows,subRows,holidays,remark:tsRemark,showSub:tsShowSub};
+  const m=tsMerge(base,mine,t);
+  tsSetBase(t);
+  tsApplyToEditor(t,m);
+  if(m.conf.length){ _tsConflict={id:t.id,conf:m.conf}; _tsDirty=true; clearTimeout(_tsAutoTimer); _tsAutoNote='รอเลือกค่าในช่องที่ชนกับเครื่องอื่น'; tsMarkConflicts(); tsConflictBar(); updateTsStatus(); }
+  else { markTsDirty(); showToast(who+' — รวมกับที่คุณกำลังกรอกแล้ว'); }
+}
+function tsLiveApply(changes){
+  let touched=false;
+  changes.forEach(({type,data,id})=>{
+    const ix=S.timesheets.findIndex(x=>String(x.id)===String(id));
+    if(type==='removed'){
+      if(ix<0) return;
+      const t=S.timesheets[ix]; S.timesheets.splice(ix,1); touched=true;
+      if(_loadedTsId===t.id&&!S.timesheets.some(x=>x.key===t.key)) showToast('⚠️ ใบที่เปิดอยู่ถูกลบจากเครื่องอื่น — กดบันทึกถ้าต้องการเก็บไว้');
+      return;
+    }
+    if(!data||getTombs().timesheets?.includes(String(id))) return;
+    const loc=ix>=0?S.timesheets[ix]:null;
+    if(loc&&(data.updatedAt||0)<=(loc.updatedAt||0)) return;
+    const t=normTS(data)||data;
+    if(ix>=0) S.timesheets[ix]=t; else S.timesheets.push(t);
+    touched=true;
+    if(tsIsOpen(t)) tsOnRemoteOpen(t);
+  });
+  if(touched){ persistLocal(); renderSavedTS(); try{ refreshDashBadge(); }catch(e){} }
+}
+function startTsLive(){
+  if(_tsLiveUnsub||!ensureDB()||!_db.collection('timesheets').onSnapshot) return;
+  try{
+    _tsLiveUnsub=_db.collection('timesheets').onSnapshot(snap=>{
+      const ch=snap.docChanges().filter(c=>!c.doc.metadata.hasPendingWrites).map(c=>({type:c.type,id:c.doc.id,data:c.type==='removed'?null:c.doc.data()}));
+      if(ch.length) tsLiveApply(ch);
+      const b=document.getElementById('rt-badge'); if(b){ b.textContent='⚡ Real-time'; b.title='ใบบันทึกเวลาอัปเดตจากเครื่องอื่นทันที'; b.style.display=''; }
+    },err=>{
+      console.warn('timesheets live:',err); _tsLiveUnsub=null;
+      const b=document.getElementById('rt-badge'); if(b){ b.textContent='⚡ Real-time หยุด'; b.title=String(err.code||err.message); }
+      setTimeout(startTsLive,15000);
+    });
+  }catch(e){ console.warn('startTsLive',e); _tsLiveUnsub=null; }
+}
+/* ก่อนบันทึก: ตรวจว่าบน Database มีฉบับที่ใหม่กว่าที่เราเปิดมาหรือไม่ */
+async function dbSaveTSChecked(rec,silent,base){
+  if(ensureDB()){
+    try{
+      const snap=await _db.collection('timesheets').doc(String(rec.id)).get();
+      const r=snap.exists?snap.data():null;
+      if(r&&(r.updatedAt||0)>base&&(r.updatedAt||0)!==(rec.updatedAt||0)){
+        _tsDirty=true; tsLiveApply([{type:'modified',id:String(rec.id),data:r}]);   // รวมก่อน แล้วค่อยบันทึกรอบถัดไป
+        return;
+      }
+    }catch(e){ console.warn('pre-save check',e); }
+  }
+  const pr=dbSaveTS(rec,silent);          // touch() ตั้ง updatedAt ทันที
+  if(_loadedTsId===rec.id) tsSetBase(rec);
+  await pr;
+}
+
 async function dbSaveTax(rec){
   touch(rec);
   if(!ensureDB()) return;
@@ -7002,6 +7187,7 @@ async function dbLoad(quiet){
     if(dbNext<TAX_INV_COUNTER) await _db.collection('settings').doc('tax_counter').set({next:TAX_INV_COUNTER,prefix:TAX_INV_PREFIX},{merge:true});
     if(cfgUp) await dbSaveSettings();
     setDBStatus('connected');
+    startTsLive();
     const at=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
     if(info) info.innerHTML=`<span style="color:#16723c">☁️ ซิงก์กับ Database แล้ว ${at} — ใน Database ตอนนี้มี ใบบันทึกเวลา <strong>${S.timesheets.length}</strong> งวด, Invoice <strong>${S.invoices.length}</strong> ใบ, ใบกำกับภาษี <strong>${S.taxInvoices.length}</strong> ใบ${nUp?` (ส่งข้อมูลจากเครื่องนี้ขึ้นไป ${nUp} รายการ)`:''}</span>`;
     showToast(`☁️ ซิงก์แล้ว: ${S.timesheets.length} ใบบันทึกเวลา, ${S.invoices.length} Invoice`+(nUp?` · ส่งขึ้น ${nUp} รายการ`:''));
