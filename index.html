@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-11d | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-11f | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -467,7 +467,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-11d</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-11f</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -8351,11 +8351,11 @@ function gDue(date,terms){ const m=String(terms||'').match(/(\d+)\s*วัน/);
 function gAutoNo(type,date,exceptId){
   if(type==='TX'){
     const pre=G.cfg.txPrefix||'CS';
-    const used=G.docs.filter(d=>d.type==='TX'&&String(d.id)!==String(exceptId)&&String(d.no||'').startsWith(pre+' ')).map(d=>parseInt((String(d.no).match(/(\d+)$/)||[])[1])||0);
-    let n=Math.max(+G.cfg.txNext||1,(used.length?Math.max(...used):0)+1);
-    const hoya=new Set(S.taxInvoices.map(t=>gNorm(t.no)));
-    while(hoya.has(gNorm(pre+String(n).padStart(7,'0')))) n++;   // ข้ามเลขที่ชุด HOYA ใช้ไปแล้ว
-    return pre+' '+String(n).padStart(7,'0');
+    // ใช้ "เลขถัดไป" ที่ตั้งไว้ตรงตัว (รวมเลขของใบที่ยกเลิกแล้ว) — ข้ามเฉพาะเลขที่ใบที่ยังใช้งานอยู่ใช้แล้ว (ทั้งลูกค้าทั่วไปและชุด HOYA)
+    let n=Math.max(1,+G.cfg.txNext||1);
+    const fmt=k=>pre+' '+String(k).padStart(7,'0');
+    for(let g=0;g<100000&&gDupNo('TX',fmt(n),exceptId);g++) n++;
+    return fmt(n);
   }
   const d=new Date((date||todayISO())+'T00:00:00'), mm=String(d.getMonth()+1).padStart(2,'0'), yy=String(d.getFullYear()).slice(2);
   const pre=(type==='QT'?'QT':'CCS')+mm+'-'+yy+'-';
@@ -8363,9 +8363,17 @@ function gAutoNo(type,date,exceptId){
   return pre+String((seqs.length?Math.max(...seqs):0)+1).padStart(3,'0');
 }
 const gNorm=x=>String(x||'').replace(/\s+/g,'').toUpperCase();
+/* เลขซ้ำ = ชนกับใบที่ "ยังใช้งาน" เท่านั้น — เลขของใบที่ยกเลิกแล้วนำกลับมาใช้ได้ */
 function gDupNo(type,no,exceptId){
-  const own=G.docs.find(d=>d.type===type&&String(d.id)!==String(exceptId)&&gNorm(d.no)===gNorm(no)); if(own) return own;
-  if(type==='TX'){ const h=S.taxInvoices.find(t=>gNorm(t.no)===gNorm(no)); if(h) return {date:h.date,status:h.status,cust:{name:'ชุด HOYA — '+(CFG[h.plant]?.name||h.plant)},hoya:true}; }   // คำนำหน้าเดียวกับ HOYA → กันเลขชนกัน
+  const own=G.docs.find(d=>d.type===type&&String(d.id)!==String(exceptId)&&d.status!=='cancelled'&&gNorm(d.no)===gNorm(no)); if(own) return own;
+  if(type==='TX'){ const h=S.taxInvoices.find(t=>t.status!=='cancelled'&&gNorm(t.no)===gNorm(no)); if(h) return {date:h.date,status:h.status,cust:{name:'ชุด HOYA — '+(CFG[h.plant]?.name||h.plant)},hoya:true}; }   // คำนำหน้าเดียวกับ HOYA → กันเลขชนกัน
+  return null;
+}
+/* เลขนี้เคยใช้กับใบที่ยกเลิกแล้วหรือไม่ (แจ้งให้ทราบ ไม่บล็อก) */
+function gCancelledNo(type,no,exceptId){
+  if(!String(no||'').trim()) return null;
+  const own=G.docs.find(d=>d.type===type&&String(d.id)!==String(exceptId)&&d.status==='cancelled'&&gNorm(d.no)===gNorm(no)); if(own) return own;
+  if(type==='TX'){ const h=S.taxInvoices.find(t=>t.status==='cancelled'&&gNorm(t.no)===gNorm(no)); if(h) return {date:h.date,cust:{name:'ชุด HOYA — '+(CFG[h.plant]?.name||h.plant)},hoya:true}; }
   return null;
 }
 function gDownstream(id){ return G.docs.filter(d=>(d.refs||[]).map(String).includes(String(id))); }
@@ -8475,7 +8483,9 @@ function gDocsHTML(type){
   const T=GT[type];
   const txCfg=type==='TX'?`<div class="lf-bar" style="background:#fff8e6">🔢 เลขที่ใบกำกับภาษี (ชุดลูกค้าทั่วไป — แยกจาก HOYA): คำนำหน้า <input type="text" value="${esc(G.cfg.txPrefix||'CS')}" style="width:90px" onchange="G.cfg.txPrefix=this.value.trim()||'CS';gDbCfg();gRender()">
       เลขถัดไป <input type="text" value="${String(+G.cfg.txNext||1).padStart(7,'0')}" style="width:110px" onchange="const n=parseInt(this.value);if(n>0){G.cfg.txNext=n;gDbCfg();gRender();}">
-      <span style="color:var(--muted)">→ ใบถัดไปจะได้ <b>${esc(gAutoNo('TX'))}</b> (แก้ได้ในฟอร์ม · ระบบเตือนถ้าเลขซ้ำ)</span></div>`:'';
+      <span style="color:var(--muted)">→ ใบถัดไปจะได้ <b>${esc(gAutoNo('TX'))}</b>${(()=>{ const nx=gAutoNo('TX'), want=(G.cfg.txPrefix||'CS')+' '+String(+G.cfg.txNext||1).padStart(7,'0');
+        if(gNorm(nx)!==gNorm(want)) return ` <span style="color:#b45309">(${esc(want)} มีใบที่ใช้งานอยู่แล้ว — ข้ามให้)</span>`;
+        return gCancelledNo('TX',nx)?' <span style="color:#1a6b3c">♻️ ใช้เลขของใบที่ยกเลิกแล้ว</span>':''; })()} (แก้ได้ในฟอร์ม · ระบบเตือนถ้าเลขซ้ำ)</span></div>`:'';
   const bankCfg=type==='BL'?`<details style="margin-bottom:8px;font-size:12.5px"><summary style="cursor:pointer;color:var(--navy)">🏦 ข้อความบัญชีธนาคาร (หมายเหตุเริ่มต้นในใบวางบิล)</summary><textarea rows="2" style="margin-top:6px" onchange="G.cfg.bank=this.value;gDbCfg()">${esc(G.cfg.bank||'')}</textarea></details>`:'';
   return `${txCfg}${bankCfg}
     <div class="lf-bar">📅 <select onchange="gMon=this.value;gRender()">${months.map(m=>`<option value="${m}"${m===gMon?' selected':''}>${monthLabel(m)}</option>`).join('')}<option value=""${gMon===''?' selected':''}>ทุกเดือน</option></select>
@@ -8528,7 +8538,7 @@ function gRenderEditor(){
   const dnA=d.id?gActiveDown(d.id):[], lock=!ro&&dnA.length>0;   // ถูกอ้างอิงแล้ว → แก้ได้เฉพาะหมายเหตุ
   const custOpts=G.cust.slice().sort((a,b)=>String(a.code||'').localeCompare(String(b.code||''),'th',{numeric:true})).map(c=>`<option value="${esc((c.code?c.code+' · ':'')+c.name)}">`).join('');
   const upCands=G.docs.filter(x=>GUP[d.type].includes(x.type)&&x.status!=='cancelled'&&String(x.id)!==String(d.id)&&(!d.custId||String(x.custId)===String(d.custId))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const dup=gDupNo(d.type,d.no,d.id);
+  const dup=gDupNo(d.type,d.no,d.id), reuse=!dup&&!ro?gCancelledNo(d.type,d.no,d.id):null;
   el.innerHTML=`<div class="card" style="border:2px solid var(--navy2);margin-bottom:14px">
     <div class="ch"><div class="ct"><div class="ci">${T.ico}</div>${d.id?'แก้ไข':'สร้าง'}${T.name}${ro?' <span class="badge" style="background:#fdecea;color:#b42318">ยกเลิกแล้ว — ดูอย่างเดียว</span>':''}</div>
       <button class="btn bo bsm" onclick="gEdit=null;gRender()">✕ ปิด</button></div>
@@ -8537,7 +8547,7 @@ function gRenderEditor(){
     ${d.replaces&&gDoc(d.replaces)?`<div style="font-size:12px;color:var(--muted);margin-bottom:6px">↺ ออกแทน ${esc(GT[d.type].name+' '+gDoc(d.replaces).no)} (ยกเลิกแล้ว)</div>`:''}
     <fieldset ${ro||lock?'disabled':''} style="border:0;padding:0;margin:0">
     <div class="g4">
-      <div class="fg"><label>เลขที่ ${d.noAuto?'<span style="color:var(--green);text-transform:none">(อัตโนมัติ)</span>':''}</label><input type="text" value="${esc(d.no)}" oninput="gEdit.no=this.value;gEdit.noAuto=false;gEdit._dirty=true" onchange="gRenderEditor()" style="${dup?'border-color:#dc2626;background:#fff1f1':''}">${dup?`<div style="color:#b42318;font-size:11.5px;margin-top:2px">⚠️ เลขที่ซ้ำกับ${dup.hoya?'ใบกำกับภาษี'+esc(dup.cust.name):'ใบ'}วันที่ ${dmy(dup.date)}${dup.status==='cancelled'?' (ยกเลิกแล้ว)':''}</div>`:''}</div>
+      <div class="fg"><label>เลขที่ ${d.noAuto?'<span style="color:var(--green);text-transform:none">(อัตโนมัติ)</span>':''}</label><input type="text" value="${esc(d.no)}" oninput="gEdit.no=this.value;gEdit.noAuto=false;gEdit._dirty=true" onchange="gRenderEditor()" style="${dup?'border-color:#dc2626;background:#fff1f1':''}">${dup?`<div style="color:#b42318;font-size:11.5px;margin-top:2px">⚠️ เลขที่ซ้ำกับ${dup.hoya?'ใบกำกับภาษี'+esc(dup.cust.name):'ใบ'}วันที่ ${dmy(dup.date)}${dup.status==='cancelled'?' (ยกเลิกแล้ว)':''}</div>`:''}${reuse?`<div style="color:#1a6b3c;font-size:11.5px;margin-top:2px">♻️ ใช้เลขที่ของ${reuse.hoya?'ใบกำกับภาษีชุด HOYA':GT[d.type].name}ที่ยกเลิกแล้ว (${dmy(reuse.date)}${reuse.cust?.name?' · '+esc(reuse.cust.name):''}) — ใช้ซ้ำได้</div>`:''}${!ro&&!d.id&&d.replaces&&gDoc(d.replaces)&&gNorm(gDoc(d.replaces).no)!==gNorm(d.no)?`<div style="font-size:11.5px;margin-top:2px"><a href="#" onclick="gEdit.no=gDoc(gEdit.replaces).no;gEdit.noAuto=false;gEdit._dirty=true;gRenderEditor();return false">↺ ใช้เลขเดิม ${esc(gDoc(d.replaces).no)}</a></div>`:''}</div>
       <div class="fg"><label>วันที่</label><input type="date" value="${esc(d.date)}" onchange="gEdit.date=this.value;if(gEdit.noAuto&&gEdit.type!=='TX')gEdit.no=gAutoNo(gEdit.type,this.value,gEdit.id);gEdit._dirty=true;gRenderEditor()"></div>
       <div class="fg" style="grid-column:span 2"><label>ลูกค้า (พิมพ์รหัสหรือชื่อเพื่อค้นหา)</label><input type="text" list="g-cust-dl" value="${esc(d.cust?.name?((d.cust.code?d.cust.code+' · ':'')+d.cust.name):'')}" placeholder="เลือกลูกค้า…" onchange="gPickCust(this.value)"><datalist id="g-cust-dl">${custOpts}</datalist></div>
     </div>
@@ -8607,12 +8617,20 @@ function gSave(andThen,what){
   if(dup){ alert(`⚠️ เลขที่ ${d.no} ซ้ำกับ${GT[d.type].name}วันที่ ${dmy(dup.date)} (${dup.cust?.name||''})${dup.status==='cancelled'?' ที่ยกเลิกแล้ว':''}\nกรุณาเปลี่ยนเลขที่`); return; }
   const isNew=!d.id;
   if(!isNew&&gActiveDown(d.id).length){ const o=gDoc(d.id); if(o&&(JSON.stringify(o.items)!==JSON.stringify(d.items)||o.vat!==d.vat||String(o.custId)!==String(d.custId))){ alert(gBlockMsg(o,'แก้รายการ/ยอดของ')); return; } }
-  if(isNew&&d.type==='TX'&&!confirm(`ออกใบกำกับภาษี ${d.no} ให้ ${d.cust.name}\nยอดรวม ${gF(gTotals(d).grand)} บาท ?`)) return;
+  const reuse=gCancelledNo(d.type,d.no,d.id);
+  if(isNew&&d.type==='TX'&&!confirm(`ออกใบกำกับภาษี ${d.no} ให้ ${d.cust.name}\nยอดรวม ${gF(gTotals(d).grand)} บาท${reuse?`\n\n♻️ ใช้เลขที่ของใบที่ยกเลิกแล้ว (${dmy(reuse.date)}${reuse.cust?.name?' · '+reuse.cust.name:''})`:''} ?`)) return;
   if(isNew) d.id=d.type.toLowerCase()+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const t=gTotals(d); Object.assign(d,t);
   const rec=JSON.parse(JSON.stringify(d)); delete rec._dirty; delete rec.noAuto; rec.updatedAt=gNow(); if(isNew) rec.createdAt=rec.updatedAt;
   const i=G.docs.findIndex(x=>String(x.id)===String(rec.id)); if(i>=0) G.docs[i]=rec; else G.docs.push(rec);
-  if(rec.type==='TX'){ const n=parseInt((String(rec.no).match(/(\d+)$/)||[])[1])||0; if(String(rec.no).startsWith((G.cfg.txPrefix||'CS')+' ')&&n>=(+G.cfg.txNext||1)){ G.cfg.txNext=n+1; gDbCfg(); } }
+  if(rec.type==='TX'&&isNew){
+    // หลังออกใบ: เลขถัดไป = ต่อจากเลขสูงสุดที่เคยออก (ใช้เลขที่ยกเลิกซ้ำแล้ว → กลับไปรันต่อจากเลขล่าสุด)
+    const pre=(G.cfg.txPrefix||'CS')+' ', num=x=>parseInt((String(x.no).match(/(\d+)$/)||[])[1])||0;
+    if(String(rec.no).startsWith(pre)){
+      const mx=Math.max(0,...G.docs.filter(x=>x.type==='TX'&&String(x.no||'').startsWith(pre)).map(num));
+      const nx=mx+1; if(nx!==(+G.cfg.txNext||1)){ G.cfg.txNext=nx; gDbCfg(); }
+    }
+  }
   if(isNew&&rec.replaces){ const o=gDoc(rec.replaces); if(o){ o.replacedBy=rec.id; o.updatedAt=gNow(); gDb('g_docs',o); } }
   gPersist(); gDb('g_docs',rec);
   gEdit=JSON.parse(JSON.stringify(rec)); gMon=(rec.date||'').slice(0,7);
