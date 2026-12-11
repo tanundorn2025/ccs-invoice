@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-11c | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-11d | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -467,7 +467,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-11c</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-11d</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -650,7 +650,10 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
     <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:1rem">📋 ดึงชื่อจากงวดก่อนหน้า</div>
     <div class="fg" style="margin-bottom:.875rem">
       <label>เลือกงวดที่บันทึกไว้</label>
-      <select id="copy-src" style="padding:8px;border:1px solid var(--bord);border-radius:8px;font-size:13.5px;font-family:USfix,Sarabun,sans-serif;width:100%"></select>
+      <select id="copy-src" onchange="copySrcCheck()" style="padding:8px;border:1px solid var(--bord);border-radius:8px;font-size:13.5px;font-family:USfix,Sarabun,sans-serif;width:100%"></select>
+      <div id="copy-src-note" style="font-size:12.5px;margin-top:6px"></div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:6px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400">
+        <input type="checkbox" id="copy-show-all" onchange="fillCopySrc()"> แสดงงวดของโรงงาน/แผนกอื่นด้วย</label>
     </div>
     <div class="alert ai" style="font-size:12.5px">จะดึงเฉพาะ <strong>ชื่อพนักงาน</strong> มาเติม — ข้อมูลวันทำงานจะไม่ถูกนำมา</div>
     <div style="display:flex;gap:8px;margin-top:1rem">
@@ -2580,9 +2583,19 @@ function isNormalDayKey(k){ const d=new Date(k); return !isSunday(d)&&!isHoliday
 function otDefOf(r){ const v=String(r?.otDef??'').trim(); return v&&!otCellError(v)&&otToMin(v)>0?v:''; }
 /* ไม่บันทึกทับ: ระบบแตะเฉพาะช่อง OT ที่ว่าง หรือช่องที่ระบบเติมเองในรอบนี้ (ยังไม่ได้แก้มือ)
    OT ที่กรอกไว้ก่อน/บันทึกไว้แล้ว/แก้เอง → ไม่เปลี่ยน ไม่ลบ                                  */
-const _autoOt=new WeakMap();   // แถว → Set(วันที่) ที่ระบบเติม OT ให้ในรอบนี้
-function autoMark(r,k,on){ let st=_autoOt.get(r); if(!st){ if(!on) return; st=new Set(); _autoOt.set(r,st); } on?st.add(k):st.delete(k); }
-function isAutoOt(r,k){ return !!_autoOt.get(r)?.has(k); }
+/* row.otAuto = {วันที่:1} ช่อง OT ที่ระบบเติมให้ (บันทึกไปกับใบ) → เปลี่ยนตามค่า OT อัตโนมัติได้เสมอ
+   ช่องที่พิมพ์เอง → ลบเครื่องหมายออก = ระบบไม่แตะอีก
+   ใบเก่าที่ยังไม่มี otAuto: ถือว่าช่องที่ค่าเท่ากับค่า OT อัตโนมัติเดิม = ระบบเติม                     */
+function otAutoInit(r){
+  if(!r||r.otAuto) return;
+  const d=otDefOf(r); r.otAuto={};
+  if(d) Object.keys(r.otDays||{}).forEach(k=>{ if(String(r.otDays[k]??'').trim()===d&&isFullWorkVal(r.days?.[k])) r.otAuto[k]=1; });
+}
+function autoMark(r,k,on){ if(!r) return; otAutoInit(r); if(on) r.otAuto[k]=1; else delete r.otAuto[k]; }
+function isAutoOt(r,k,legacyDef){
+  if(r?.otAuto) return !!r.otAuto[k];
+  return !!legacyDef&&String(r?.otDays?.[k]??'').trim()===String(legacyDef);
+}
 /* เปลี่ยนค่า OT อัตโนมัติของแถว → {n: จำนวนวันที่เติม/ปรับ, skip: วันที่มี OT อยู่แล้วจึงไม่ทับ} */
 function applyOtDefRow(r,old,v,isOff){
   r.otDays=r.otDays||{}; let n=0,skip=0;
@@ -2590,7 +2603,7 @@ function applyOtDefRow(r,old,v,isOff){
     if(isOff(k)||!isFullWorkVal(r.days[k])) return;
     const cur=String(r.otDays[k]??'').trim();
     if(cur===''){ if(v){ r.otDays[k]=v; autoMark(r,k,true); n++; } }
-    else if(isAutoOt(r,k)&&cur===old){ if(cur!==v){ if(v){ r.otDays[k]=v; } else { delete r.otDays[k]; autoMark(r,k,false); } n++; } }
+    else if(isAutoOt(r,k,old)){ if(cur!==v){ if(v){ r.otDays[k]=v; autoMark(r,k,true); } else { delete r.otDays[k]; autoMark(r,k,false); } n++; } else autoMark(r,k,true); }
     else if(v&&cur!==v) skip++;
   });
   return {n,skip};
@@ -2601,8 +2614,8 @@ function autoOtFor(arr,idx,key,el){
   if(!r.otDays) r.otDays={};
   const cur=String(r.otDays[key]??'').trim();
   let nv=null;
-  if(isFullWorkVal(r.days[key])){ if(cur==='') nv=def; }
-  else if(cur===def&&isAutoOt(r,key)) nv='';   // ลบเฉพาะ OT ที่ระบบเพิ่งเติมให้
+  if(isFullWorkVal(r.days[key])){ if(cur==='') nv=def; else if(isAutoOt(r,key,def)&&cur!==def) nv=def; }
+  else if(cur!==''&&isAutoOt(r,key,def)) nv='';   // ลบเฉพาะ OT ที่ระบบเติมให้
   if(nv===null) return;
   r.otDays[key]=nv; autoMark(r,key,!!nv);
   const inp=el?.closest?.('td')?.querySelector('input.dc-ot-in');
@@ -2615,7 +2628,9 @@ function setOtDef(arr,idx,el){
   el.classList.toggle('dc-bad',!!err);
   if(err){ el.title=err+' — ตัวอย่าง: 0.5, 1, 1.5'; return; }
   el.value=v;
-  const old=otDefOf(r); r.otDef=v;
+  const old=otDefOf(r);
+  otAutoInit(r);   // ใบเก่า: แปลงครั้งแรก (ช่องที่เท่ากับค่าเดิม = ระบบเติม)
+  r.otDef=v;
   const {n,skip}=applyOtDefRow(r,old,v,k=>!isNormalDayKey(k));
   markTsDirty();
   buildGrid();
@@ -2804,7 +2819,7 @@ function initScrollSync(){
   outers.forEach(o=>o.addEventListener('scroll',()=>syncAll(o,[hscroll,...outers]),{passive:true}));
 }
 
-function setOtDay(arr,idx,key,val){ setOtDayOrig(arr,idx,key,val); autoMark(arr[idx],key,false); }
+function setOtDay(arr,idx,key,val){ otAutoInit(arr[idx]); setOtDayOrig(arr,idx,key,val); autoMark(arr[idx],key,false); }
 
 /* Arrow-key navigation inside attendance grid */
 /* คีย์ลัด Alt+1 … Alt+9 = สลับแท็บตามลำดับเมนู */
@@ -2977,25 +2992,50 @@ function updateGroupTotal(grp){
 /* ============================================================
    COPY NAMES FROM PREVIOUS PERIOD
    ============================================================ */
+/* ค่าเริ่มต้น = งวดล่าสุดก่อนหน้าของโรงงาน+แผนกที่เปิดอยู่ · แสดงเฉพาะแผนกเดียวกัน (ติ๊กเพื่อดูแผนกอื่น) */
+function fillCopySrc(){
+  const sel=document.getElementById('copy-src'), all=document.getElementById('copy-show-all');
+  const c=curTsCtx(), same=t=>t.plant===c.plant&&t.dept===c.dept;
+  const lab=t=>`${CFG[t.plant]?.name||t.plant} / ${CFG[t.plant]?.depts?.[t.dept]?.name||t.dept} (${rangeText(t.ds,t.de)})`;
+  const list=S.timesheets.filter(t=>t.id!==_loadedTsId&&!(same(t)&&t.ds===c.ds)).sort((a,b)=>b.de.localeCompare(a.de));
+  const mine=list.filter(same), other=list.filter(t=>!same(t));
+  if(!mine.length&&!all.checked) all.checked=true;
+  const def=mine.find(t=>!c.ds||t.de<c.ds)||mine[0];
+  const opt=t=>`<option value="${t.id}"${def&&t.id===def.id?' selected':''}>${esc(lab(t))}${def&&t.id===def.id?' — ล่าสุด':''}</option>`;
+  sel.innerHTML=(mine.length?`<optgroup label="✓ ${esc((CFG[c.plant]?.name||c.plant)+' / '+(CFG[c.plant]?.depts?.[c.dept]?.name||c.dept))} (ใบที่เปิดอยู่)">${mine.map(opt).join('')}</optgroup>`:'')+
+    (all.checked&&other.length?`<optgroup label="โรงงาน/แผนกอื่น">${other.map(opt).join('')}</optgroup>`:'');
+  copySrcCheck();
+}
+function copySrcCheck(){
+  const id=parseInt(document.getElementById('copy-src').value), t=S.timesheets.find(x=>x.id===id), c=curTsCtx(), n=document.getElementById('copy-src-note');
+  if(!n) return;
+  if(!t){ n.innerHTML='<span style="color:var(--muted)">ยังไม่มีงวดที่บันทึกไว้ของแผนกนี้ — ติ๊กด้านล่างเพื่อเลือกจากแผนกอื่น</span>'; return; }
+  const k=t.regRows.filter(r=>String(r.name||'').trim()).length+t.subRows.filter(r=>String(r.name||'').trim()).length;
+  n.innerHTML=(t.plant===c.plant&&t.dept===c.dept)
+    ?`<span style="color:#1a7f37">✓ ตรงกับใบที่เปิดอยู่ · ${k} ชื่อ</span>`
+    :`<span style="color:#b42318;font-weight:700">⚠️ คนละโรงงาน/แผนกกับใบที่เปิดอยู่ (${esc(CFG[c.plant]?.name||c.plant)} / ${esc(CFG[c.plant]?.depts?.[c.dept]?.name||c.dept)}) · ${k} ชื่อ</span>`;
+}
 function showCopyNamesDialog(){
   if(!S.timesheets.length){alert('ยังไม่มีงวดที่บันทึกไว้');return;}
-  const sel=document.getElementById('copy-src');
-  sel.innerHTML=S.timesheets.map(t=>`<option value="${t.id}">${CFG[t.plant]?.name||t.plant} / ${CFG[t.plant]?.depts?.[t.dept]?.name||t.dept} (${t.ds} – ${t.de})</option>`).join('');
-  const modal=document.getElementById('copy-modal');
-  modal.style.display='flex';
+  document.getElementById('copy-show-all').checked=false;
+  fillCopySrc();
+  document.getElementById('copy-modal').style.display='flex';
 }
 function doCopyNames(){
   const id=parseInt(document.getElementById('copy-src').value);
   const ts=S.timesheets.find(t=>t.id===id);
   if(!ts){alert('ไม่พบข้อมูล');return;}
-  // copy reg names
-  ts.regRows.forEach((r,i)=>{if(i<regRows.length&&r.name){ regRows[i].name=r.name; if(r.otDef) regRows[i].otDef=r.otDef; }});
-  // copy sub names
-  ts.subRows.forEach((r,i)=>{if(i<subRows.length&&r.name){ subRows[i].name=r.name; if(r.otDef) subRows[i].otDef=r.otDef; }});
+  const c=curTsCtx();
+  if((ts.plant!==c.plant||ts.dept!==c.dept)&&!confirm(`งวดที่เลือกเป็นของ ${CFG[ts.plant]?.name||ts.plant} / ${CFG[ts.plant]?.depts?.[ts.dept]?.name||ts.dept}\nแต่ใบที่เปิดอยู่คือ ${CFG[c.plant]?.name||c.plant} / ${CFG[c.plant]?.depts?.[c.dept]?.name||c.dept}\n\nยืนยันดึงชื่อจากคนละแผนก?`)) return;
+  // ดึงชื่อ + OT อัตโนมัติ (แถวไม่พอ → เพิ่มแถวให้)
+  const cp=(src,dst,isSub)=>src.forEach((r,i)=>{ if(!String(r.name||'').trim()) return;
+    if(!dst[i]) dst.push(isSub?{letter:r.letter||String.fromCharCode(65+i),name:'',days:{},otDays:{},ot:'',h:'',oth:'',total:''}:{name:'',days:{},otDays:{},ot:'',h:'',oth:'',total:''});
+    dst[i].name=r.name; if(r.otDef) dst[i].otDef=r.otDef; });
+  cp(ts.regRows||[],regRows,false); cp(ts.subRows||[],subRows,true);
   document.getElementById('copy-modal').style.display='none';
   buildGrid();
   markTsDirty();
-  alert('✅ ดึงชื่อพนักงานจากงวด '+ts.ds+' – '+ts.de+' เรียบร้อย');
+  showToast('✅ ดึงชื่อพนักงานจากงวด '+rangeText(ts.ds,ts.de)+' แล้ว');
 }
 
 
