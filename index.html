@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-11f | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-13a | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -467,7 +467,7 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-11f</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-13a</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -1359,7 +1359,8 @@ function renderLetterheadPreview(){
    ============================================================ */
 const LIBS={
   html2pdf:'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
-  exceljs:'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'
+  exceljs:'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
+  sheetjs:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'   // อ่าน .xls รุ่นเก่า (โหลดเมื่อใช้เท่านั้น)
 };
 function loadScriptIn(win,url){
   return new Promise((res,rej)=>{
@@ -8405,7 +8406,7 @@ function gCustHTML(){
       <button class="btn bp bsm" onclick="gCustEdit()">＋ เพิ่มลูกค้า</button>
       <button class="btn bo bsm" onclick="document.getElementById('g-imp-file').click()">📥 นำเข้าจาก Excel (.xlsx)</button>
       <button class="btn bo bsm" onclick="gImpPaste()">📋 วางจาก Excel</button>
-      <input type="file" id="g-imp-file" accept=".xlsx" style="display:none" onchange="gImpXlsx(this)">
+      <input type="file" id="g-imp-file" accept=".xlsx,.xls" style="display:none" onchange="gImpXlsx(this)">
       <span class="lf-cnt">${list.length} จาก ${G.cust.length} ราย</span></div>
     <div id="g-cust-form"></div>
     ${list.length?`<div style="overflow-x:auto"><table class="dt"><thead><tr><th>รหัส</th><th>ชื่อลูกค้า</th><th>สาขา</th><th>ที่อยู่</th><th>โทร</th><th>เงื่อนไขชำระ</th><th>เลขผู้เสียภาษี</th><th class="num">เอกสาร</th><th></th></tr></thead><tbody>
@@ -8447,7 +8448,7 @@ function gImpRows(rows){
     r=r.map(x=>String(x==null?'':x).replace(/\s+/g,' ').trim());
     if(!r[1]||/^ชื่อบริษัท/.test(r[1])||/^รหัส$/.test(r[0])) return;
     let taxId=r.slice(7).find(x=>/^\d[\d\- ]{8,}$/.test(x))||''; taxId=taxId.replace(/[\s-]/g,'');
-    const name=r[1], m=name.match(/\((สำนักงานใหญ่|สาขา[^)]*)\)/);
+    const name=r[1], m=name.match(/\((สำนักงานใหญ่|สาขา[^)]*)\)/)||name.match(/(สำนักงานใหญ่|สาขา(?:ที่)?\s*\d{3,5})/)||(r[2]+' '+r[3]).match(/\((สำนักงานใหญ่)\)/);
     const rec={code:r[0],name,branch:m?m[1].replace(/\s+/g,' '):'',addr1:r[2]||'',addr2:r[3]||'',tel:(r[4]||'').replace(/^-$/,''),fax:(r[5]||'').replace(/^-$/,''),terms:(r[6]||'').replace(/^-$/,''),taxId};
     const ex=G.cust.find(x=>(rec.code&&x.code===rec.code)||(!rec.code&&x.name===rec.name));
     if(ex){ Object.assign(ex,rec,{updatedAt:gNow()}); upd++; gDb('g_customers',ex); }
@@ -8457,6 +8458,17 @@ function gImpRows(rows){
 }
 async function gImpXlsx(inp){
   const f=inp.files[0]; inp.value=''; if(!f) return;
+  if(/\.xls$/i.test(f.name)){   // .xls รุ่นเก่า → SheetJS
+    try{
+      await loadLib('sheetjs');
+      const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
+      const nm=wb.SheetNames.find(n=>n==='data1')||wb.SheetNames.find(n=>/^data/i.test(n))||wb.SheetNames[0];
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:false,defval:''}).map(r=>r.slice(0,10)).filter(r=>r.some(x=>String(x).trim()));
+      if(!confirm(`นำเข้าจากชีต "${nm}" ${rows.length} แถว?\n(ลูกค้ารหัสเดิมจะถูกปรับปรุงข้อมูล)`)) return;
+      gImpRows(rows);
+    }catch(e){ alert('อ่านไฟล์ .xls ไม่ได้: '+(e.message||e)+'\nลองเปิดใน Excel แล้ว Save As เป็น .xlsx'); }
+    return;
+  }
   try{
     await loadLib('exceljs');
     const wb=new ExcelJS.Workbook(); await wb.xlsx.load(await f.arrayBuffer());
