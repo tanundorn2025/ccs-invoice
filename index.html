@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-13a | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-13c | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -461,13 +461,32 @@ body,input,select,textarea,button,table{font-variant-numeric:tabular-nums}
 .rt-bar button{margin-left:8px;padding:5px 12px;border:0;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit}
 .rt-bar button[data-a=mine]{background:#f5b700;color:#1f2937}
 .rt-bar button[data-a=theirs]{background:#fff;color:#4c1d95}
+.sig-card{display:flex;gap:10px;align-items:center;border:1px solid var(--bord);border-radius:10px;padding:6px 8px;margin-bottom:6px;background:#fff}
+.sig-img{width:210px;min-height:60px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#fafbfc 0 6px,#fff 6px 12px);border-radius:6px;flex:0 0 auto}
+.sig-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.sig-meta input[type=text]{font-size:13px;padding:4px 8px;border:1px solid var(--bord);border-radius:6px;font-family:inherit}
+.sig-sc{display:flex;align-items:center;gap:6px;font-size:12px}.sig-sc input[type=range]{width:110px}
+table.sig-use{border-collapse:collapse;font-size:12.5px;width:100%}
+table.sig-use td{padding:3px 4px;border-bottom:1px solid var(--bord)}table.sig-use td:first-child{color:var(--muted);white-space:nowrap}
+table.sig-use select{width:100%;padding:4px 6px;border:1px solid var(--bord);border-radius:6px;font-family:inherit;font-size:12.5px}
+.g-sig{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;margin:.6rem 0 0;padding:6px 10px;background:#f6f8fb;border:1px solid var(--bord);border-radius:8px}
+.g-sig select{width:auto!important;min-width:240px;max-width:100%;padding:4px 8px;border:1px solid var(--bord);border-radius:6px;font-family:inherit;font-size:12.5px}
+.g-pv{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);padding:8px}
+.g-pv-box{background:#fff;border-radius:12px;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.g-pv-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#1a3a5c;color:#fff;padding:8px 14px}
+.g-pv-t{font-weight:700;font-size:14.5px}.g-pv-pct{font-size:12px;color:#c9d6e8}
+.g-pv-bar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
+.g-pv-bar button[data-a=print]{background:#fff;color:#1a3a5c}.g-pv-bar button[data-a=pdf]{background:#1a7f37}
+.g-pv-body{flex:1;min-height:0;overflow:auto;background:#e9ecef;padding:12px}
+.g-pv-wrap{margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.g-pv-wrap iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 </style>
 </head>
 <body>
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-13a</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-13c</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -1085,21 +1104,13 @@ service cloud.firestore {
           <button class="btn bo bsm" onclick="resetLogo()" style="margin-top:4px">↺ รีเซ็ต</button>
         </div>
         <div class="alert ai" style="font-size:11.5px;padding:8px 10px">💡 รองรับ PNG, JPG, SVG<br>แนะนำขนาด 200×200px</div>
-        <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.5rem">✍️ ลายเซ็นผู้ลงนาม (CCS)</label>
-        <div id="co-sign-preview" style="width:auto;min-width:210px;max-width:100%;min-height:90px;padding:4px;border:2px dashed var(--bord);border-radius:var(--r);display:flex;align-items:center;justify-content:center;background:#fff"></div>
-        <div>
-          <label class="btn bo bsm" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px">✍️ เลือกรูปลายเซ็น
-            <input type="file" id="co-sign-file" accept="image/*" style="display:none" onchange="loadSign(this)"></label>
-          <button class="btn bo bsm" onclick="resetSign()" style="margin-top:4px">ลบ</button>
-        </div>
-        <label style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="co-sign-show" onchange="setSignShow(this.checked)"> แสดงลายเซ็นใน Invoice / Summary / Special</label>
-        <div style="font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">📏 ขนาดลายเซ็น
-          <button class="btn bo bsm" type="button" onclick="setSignScale(signScale()-10)">−</button>
-          <input type="range" id="co-sign-scale" min="40" max="200" step="5" oninput="setSignScale(this.value,true)" onchange="setSignScale(this.value)" style="width:140px">
-          <button class="btn bo bsm" type="button" onclick="setSignScale(signScale()+10)">+</button>
-          <span id="co-sign-scale-v" style="min-width:42px;font-weight:700">100%</span>
-          <button class="btn bo bsm" type="button" onclick="setSignScale(100)">รีเซ็ต</button></div>
-        <div class="alert ai" style="font-size:11.5px;padding:8px 10px">💡 ใช้รูป PNG พื้นใสหรือพื้นขาว สแกน/ถ่ายลายเซ็นบนกระดาษขาว</div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.5rem">✍️ คลังลายเซ็น (CCS)</label>
+        <div id="sig-lib"></div>
+        <label class="btn bo bsm" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;align-self:flex-start">＋ เพิ่มลายเซ็น
+          <input type="file" accept="image/*" style="display:none" onchange="sigAdd(this)"></label>
+        <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:.6rem">📄 เอกสารแต่ละแบบใช้ลายเซ็นไหน</label>
+        <div id="sig-use"></div>
+        <div class="alert ai" style="font-size:11.5px;padding:8px 10px">💡 “เว้นว่าง — เซ็นจริง” = พิมพ์ช่องลงนามว่างไว้เซ็นด้วยปากกา · ใบเสนอราคา/ใบวางบิล/ใบกำกับภาษีลูกค้าทั่วไป เลือกเปลี่ยนรายใบได้ในหน้าแก้ไขเอกสาร · ใช้รูป PNG พื้นใสหรือพื้นขาว</div>
       </div>
     </div>
     <!-- Preview letterhead -->
@@ -1292,9 +1303,69 @@ function setSignScale(v,live){
   renderSignPreview();
   if(!live){ persistSettings(); try{ if(document.getElementById('inv-html')?.innerHTML) showInvPreview(); }catch(e){} try{buildSum();}catch(e){} }
 }
-function signBlockHTML(){
-  const k=signScale()/100, ih=Math.round(64*k), iw=Math.round(200*k);
-  const img=(CO.signData&&CO.signShow!==false)?`<img src="${CO.signData}" alt="signature" style="max-height:${ih}px;max-width:${iw}px;object-fit:contain">`:'';
+/* ===== คลังลายเซ็น =====
+   CO.signLib = [{id,name,data,scale}]  ·  CO.signUse = {ชนิดเอกสาร: id ลายเซ็น | 'blank'}
+   เอกสารลูกค้าทั่วไปเลือกรายใบได้ (d.sig = 'default' | 'blank' | id)                          */
+const SIGN_KINDS=[['inv','Invoice (รวม Excel)'],['sum','Summary'],['spc','Special'],['tx','ใบกำกับภาษี HOYA (ผู้รับเงิน)'],['qt','ใบเสนอราคา (ลูกค้าทั่วไป)'],['bl','ใบวางบิล (ลูกค้าทั่วไป)'],['gtx','ใบกำกับภาษี (ลูกค้าทั่วไป)']];
+function signLib(){
+  if(!Array.isArray(CO.signLib)){
+    CO.signLib=CO.signData?[{id:'s1',name:'ลายเซ็นหลัก',data:CO.signData,scale:signScale()}]:[];
+    const on=CO.signData&&CO.signShow!==false;
+    CO.signUse={}; SIGN_KINDS.forEach(([k])=>CO.signUse[k]=(on&&k!=='tx'&&k!=='gtx')?'s1':'blank');   // เดิม: ใบกำกับภาษีไม่มีลายเซ็น
+  }
+  if(!CO.signUse) CO.signUse={};
+  return CO.signLib;
+}
+/* ลายเซ็นที่จะใช้: override = ค่าที่เลือกรายใบ ('default' / ว่าง = ตามชนิดเอกสาร) */
+function signFor(kind,override){
+  const lib=signLib(), use=(override&&override!=='default')?override:CO.signUse[kind];
+  if(!use||use==='blank') return null;
+  return lib.find(x=>x.id===use)||null;
+}
+function signImgTag(sig,maxW,maxH,unit){
+  if(!sig) return '';
+  const k=(+sig.scale||100)/100;
+  return `<img src="${sig.data}" alt="signature" style="max-height:${Math.round(maxH*k)}${unit};max-width:${Math.round(maxW*k)}${unit};object-fit:contain">`;
+}
+function sigAdd(input){
+  const file=input.files[0]; input.value=''; if(!file) return;
+  const rd=new FileReader();
+  rd.onload=e=>{ const im=new Image();
+    im.onload=()=>{ const k=Math.min(1,500/im.width,200/im.height), c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(im.width*k)); c.height=Math.max(1,Math.round(im.height*k)); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const lib=signLib(), name=prompt('ตั้งชื่อลายเซ็นนี้ (เช่น ผู้จัดการ / บัญชี / ตรายาง):',lib.length?'ลายเซ็น '+(lib.length+1):'ลายเซ็นหลัก');
+      if(name===null) return;
+      const sg={id:'s'+Date.now().toString(36),name:name.trim()||('ลายเซ็น '+(lib.length+1)),data:c.toDataURL('image/png'),scale:100};
+      if(JSON.stringify(lib).length+sg.data.length>650000){ alert('คลังลายเซ็นใหญ่เกินไป (เก็บใน Firebase ได้ไม่เกิน ~650KB) — ลบลายเซ็นที่ไม่ใช้ก่อน หรือใช้รูปที่เล็กลง'); return; }
+      lib.push(sg);
+      if(lib.length===1) SIGN_KINDS.forEach(([k])=>{ if(k!=='tx'&&k!=='gtx') CO.signUse[k]=sg.id; });
+      sigSaved('✍️ เพิ่มลายเซ็น “'+sg.name+'” แล้ว'); };
+    im.onerror=()=>alert('อ่านไฟล์รูปไม่ได้'); im.src=e.target.result; };
+  rd.readAsDataURL(file);
+}
+function sigEdit(id,field,val,live){
+  const sg=signLib().find(x=>x.id===id); if(!sg) return;
+  if(field==='scale'){ sg.scale=Math.max(40,Math.min(200,Math.round(+val||100))); const t=document.getElementById('sigv-'+id); if(t) t.textContent=sg.scale+'%';
+    const im=document.getElementById('sigi-'+id); if(im){ im.style.maxWidth=Math.round(200*sg.scale/100)+'px'; im.style.maxHeight=Math.round(64*sg.scale/100)+'px'; } if(live) return; }
+  else sg[field]=String(val).trim()||sg[field];
+  sigSaved(null,field==='scale');
+}
+function sigDel(id){
+  const lib=signLib(), sg=lib.find(x=>x.id===id); if(!sg) return;
+  const used=SIGN_KINDS.filter(([k])=>CO.signUse[k]===id).map(x=>x[1]);
+  if(!confirm(`ลบลายเซ็น “${sg.name}”?`+(used.length?`\n\nใช้อยู่ใน: ${used.join(', ')}\n→ เอกสารเหล่านี้จะเปลี่ยนเป็น “เว้นว่าง — เซ็นจริง”`:''))) return;
+  CO.signLib=lib.filter(x=>x!==sg); SIGN_KINDS.forEach(([k])=>{ if(CO.signUse[k]===id) CO.signUse[k]='blank'; });
+  sigSaved('ลบลายเซ็นแล้ว');
+}
+function sigSetUse(kind,v){ signLib(); CO.signUse[kind]=v; sigSaved(); }
+function sigSaved(msg,noRender){
+  CO.signData=(signLib()[0]||{}).data||null;   // เข้ากันได้กับเครื่องที่ยังใช้เวอร์ชันเก่า
+  persistSettings(); if(!noRender) renderSignPreview(); if(msg) showToast(msg);
+  try{ if(document.getElementById('inv-html')?.innerHTML) showInvPreview(); }catch(e){} try{ buildSum(); }catch(e){}
+}
+function signBlockHTML(kind){
+  const sg=signFor(kind||'inv'), k=(sg?(+sg.scale||100):100)/100, ih=Math.round(64*k);
+  const img=signImgTag(sg,200,64,'px');
   const box=`height:${Math.max(72,ih+8)}px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px`;
   return `<div class="sign-blk" style="display:flex;justify-content:space-between;margin-top:1.75rem;font-size:12px;padding-top:.75rem;border-top:1px solid #ddd;page-break-inside:avoid">
     <div style="text-align:center;width:220px"><div style="${box}"></div><div style="border-top:1px solid #333;padding-top:4px">HOYA OPTICS (THAILAND) LTD.</div></div>
@@ -1322,6 +1393,17 @@ function loadSign(input){
 function resetSign(){ if(CO.signData&&!confirm('ลบรูปลายเซ็น?')) return; CO.signData=null; renderSignPreview(); persistSettings(); }
 function setSignShow(v){ CO.signShow=!!v; persistSettings(); renderSignPreview(); }
 function renderSignPreview(){
+  const lb=document.getElementById('sig-lib'), us=document.getElementById('sig-use');
+  if(lb){ const lib=signLib();
+    lb.innerHTML=lib.length?lib.map(sg=>`<div class="sig-card"><div class="sig-img"><img id="sigi-${sg.id}" src="${sg.data}" style="max-width:${Math.round(200*(sg.scale||100)/100)}px;max-height:${Math.round(64*(sg.scale||100)/100)}px;object-fit:contain"></div>
+      <div class="sig-meta"><input type="text" value="${esc(sg.name)}" onchange="sigEdit('${sg.id}','name',this.value)" title="ชื่อลายเซ็น">
+        <div class="sig-sc">📏 <input type="range" min="40" max="200" step="5" value="${sg.scale||100}" oninput="sigEdit('${sg.id}','scale',this.value,true)" onchange="sigEdit('${sg.id}','scale',this.value)"><span id="sigv-${sg.id}">${sg.scale||100}%</span>
+        <button class="btn bo bsm" onclick="sigDel('${sg.id}')" title="ลบลายเซ็นนี้">🗑️</button></div></div></div>`).join('')
+      :'<div style="font-size:12px;color:var(--light);padding:6px 0">ยังไม่มีลายเซ็นในคลัง — กด “＋ เพิ่มลายเซ็น”</div>'; }
+  if(us){ const lib=signLib();
+    us.innerHTML='<table class="sig-use">'+SIGN_KINDS.map(([k,lab])=>`<tr><td>${lab}</td><td><select onchange="sigSetUse('${k}',this.value)">
+      <option value="blank"${(CO.signUse[k]||'blank')==='blank'?' selected':''}>✒️ เว้นว่าง — เซ็นจริง</option>
+      ${lib.map(sg=>`<option value="${sg.id}"${CO.signUse[k]===sg.id?' selected':''}>✍️ ${esc(sg.name)}</option>`).join('')}</select></td></tr>`).join('')+'</table>'; }
   const el=document.getElementById('co-sign-preview'); if(!el) return;
   { const r=document.getElementById('co-sign-scale'), t=document.getElementById('co-sign-scale-v'); if(r) r.value=signScale(); if(t) t.textContent=signScale()+'%'; }
   el.innerHTML=CO.signData?`<img src="${CO.signData}" style="max-width:${Math.round(200*signScale()/100)}px;max-height:${Math.round(64*signScale()/100)}px;object-fit:contain">`:'<span style="font-size:12px;color:var(--light)">ยังไม่มีลายเซ็น</span>';
@@ -4094,7 +4176,7 @@ function showInvPreview(){
     <div class="t-row"><span class="t-lbl">VAT 7%</span><span class="t-val">${fmt(d.vat)} Baht</span></div>
     <div class="t-row grand"><span class="t-lbl">GRAND TOTAL</span><span class="t-val">${fmt(d.grand)} Baht</span></div>
   </div>
-  ${signBlockHTML()}
+  ${signBlockHTML('inv')}
   </div>`;
   const pvEl=document.getElementById('inv-preview');
   const wasOpen=pvEl.style.display!=='none';
@@ -4492,7 +4574,7 @@ function buildSum(){
     ( ${numToEng(tG)} )
   </td></tr></tfoot></table>
   </div>
-  ${signBlockHTML()}`;
+  ${signBlockHTML('sum')}`;
 }
 
 async function showSumPreview(){
@@ -5568,7 +5650,7 @@ function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon,op
     +'<span style="left:120.8mm">เลขที่</span><div class="dl" style="left:127.6mm;width:23.2mm"></div>'
     +'<span style="left:153.5mm">วันที่</span><div class="dl" style="left:160.3mm;width:26.9mm"></div>'
   +'</div>'
-  +'<div class="ti-sig"><span class="sl">ผู้รับเงิน</span><div class="sd"></div>'
+  +'<div class="ti-sig"><span class="sl">ผู้รับเงิน</span><div class="sd">'+(()=>{ const sg=signFor(opt.signKind||'tx',opt.sig); return sg?'<img src="'+sg.data+'" alt="" style="position:absolute;left:50%;bottom:-1mm;transform:translateX(-50%);max-width:'+Math.round(52*(sg.scale||100)/100)+'mm;max-height:'+Math.round(15*(sg.scale||100)/100)+'mm;object-fit:contain">':''; })()+'</div>'
     +'<div class="sn"><span>(</span><span>'+esc(String(CO.contact||'').replace(/^\s*\(\s*|\s*\)\s*$/g,''))+'</span><span>)</span></div></div>'
   +'</div>';
 }
@@ -5818,11 +5900,11 @@ async function exportXlsx(){
   w.font={name:XL.font,size:9,italic:true,color:{argb:XL.navy}}; w.alignment={horizontal:'center',vertical:'middle',wrapText:true};
   w.fill=XL.fill('FFF0F7FF'); xlStyleRange(ws,r,1,r,L,c=>c.border=XL.box()); ws.getRow(r).height=22;
   r+=2;
-  const sk=signScale()/100;
+  const _sg=signFor('inv'), sk=(_sg?(+_sg.scale||100):100)/100;
   ws.getRow(r).height=Math.max(58,Math.round(58*sk)); // ช่องเซ็น (ปรับตามขนาดลายเซ็น)
-  if(CO.signData&&CO.signShow!==false){
-    try{ const imgId=wb.addImage({base64:CO.signData,extension:'png'});
-      const im=await new Promise(res=>{const x=new Image();x.onload=()=>res(x);x.onerror=()=>res(null);x.src=CO.signData;});
+  if(_sg){
+    try{ const imgId=wb.addImage({base64:_sg.data,extension:'png'});
+      const im=await new Promise(res=>{const x=new Image();x.onload=()=>res(x);x.onerror=()=>res(null);x.src=_sg.data;});
       const k=im?Math.min(3,150*sk/im.width,70*sk/im.height):sk, w=im?im.width*k:150*sk, h=im?im.height*k:60*sk, rowPx=ws.getRow(r).height*4/3;
       ws.addImage(imgId,{tl:{col:3.3,row:(r-1)+Math.max(0.02,(rowPx-4-h)/rowPx)},ext:{width:w,height:h},editAs:'oneCell'}); }catch(e){console.warn('sign img',e);}
   }
@@ -8070,7 +8152,7 @@ function getSpInvHTML(forPrint=false){
       <div style="font-size:12px;color:#1a3a5c;font-style:italic;margin-top:4px">( ${numToEng(grand)} )</div>
     </div>
 
-    ${signBlockHTML()}
+    ${signBlockHTML('spc')}
   </div>`;
 }
 
@@ -8516,7 +8598,7 @@ function gDocsHTML(type){
           <td>${canc?`<span class="badge" style="background:#fdecea;color:#b42318" title="${esc(d.cancelReason||'')}">ยกเลิก</span>${d.replacedBy&&gDoc(d.replacedBy)?`<div style="font-size:11px"><a href="#" onclick="gOpen('${d.replacedBy}');return false">→ แทนด้วย ${esc(gDoc(d.replacedBy).no)}</a></div>`:''}`:(dn.some(x=>x.status!=='cancelled')?'<span class="badge bg-navy" title="ถูกอ้างอิงแล้ว — แก้ได้เฉพาะหมายเหตุ">🔒 ใช้ต่อแล้ว</span>':'<span class="badge bg-green">ออกแล้ว</span>')}${d.printedAt&&!canc?' <span title="พิมพ์/Export แล้ว" style="font-size:12px">🖨️</span>':''}${d.replaces&&gDoc(d.replaces)?`<div style="font-size:11px;color:var(--muted)">↺ แทน ${esc(gDoc(d.replaces).no)}</div>`:''}</td>
           <td style="white-space:nowrap;text-align:right">
             <button class="btn bo bsm" onclick="gOpen('${d.id}')">${canc?'👁️ ดู':'✏️ เปิด'}</button>
-            <button class="btn bo bsm" onclick="gPrint('${d.id}')" title="พิมพ์">🖨️</button>
+            <button class="btn bo bsm" onclick="gPreview('${d.id}')" title="Preview">👁️</button><button class="btn bo bsm" onclick="gPrint('${d.id}')" title="พิมพ์">🖨️</button>
             <button class="btn bo bsm" onclick="gPdf('${d.id}')" title="Export PDF">📄</button>
             ${canc?'':type==='QT'?`<button class="btn ba bsm" onclick="gNewFrom('BL','${d.id}')">→ วางบิล</button><button class="btn ba bsm" onclick="gNewFrom('TX','${d.id}')">→ ใบกำกับ</button>`:type==='BL'?`<button class="btn ba bsm" onclick="gNewFrom('TX','${d.id}')">→ ใบกำกับ</button>`:''}
             ${canc?`<button class="lf-del" onclick="gDel('${d.id}')" title="ลบประวัติ (ข้อมูลทดสอบ)">🗑️</button>`:`<button class="btn bd bsm" onclick="gCancel('${d.id}')">ยกเลิก</button>${type!=='TX'&&!d.printedAt?`<button class="lf-del" onclick="gDel('${d.id}')" title="ลบ (ใบที่ยังไม่เคยพิมพ์)">🗑️</button>`:''}`}
@@ -8593,8 +8675,14 @@ function gRenderEditor(){
       </div></div>
     </fieldset>
     ${lock?`<div class="fg" style="margin-top:.6rem"><label>หมายเหตุ (แก้ได้)</label><textarea rows="3" oninput="gEdit.note=this.value;gEdit._dirty=true">${esc(d.note||'')}</textarea></div>`:''}
+    ${(()=>{ const kind=d.type==='QT'?'qt':d.type==='BL'?'bl':'gtx', def=signFor(kind), lib=signLib(), cur=d.sig||'default';
+      return `<div class="g-sig">✍️ ลายเซ็นในใบนี้ <select onchange="gSetSig(this.value)">
+        <option value="default"${cur==='default'?' selected':''}>ตามค่าเริ่มต้น (${def?esc(def.name):'เว้นว่าง — เซ็นจริง'})</option>
+        <option value="blank"${cur==='blank'?' selected':''}>✒️ เว้นว่าง — เซ็นจริง</option>
+        ${lib.map(sg=>`<option value="${sg.id}"${cur===sg.id?' selected':''}>✍️ ${esc(sg.name)}</option>`).join('')}</select>
+        ${(()=>{ const sg=signFor(kind,cur); return sg?`<img src="${sg.data}" style="max-height:30px;max-width:110px;object-fit:contain;vertical-align:middle;margin-left:6px">`:'<span style="color:var(--muted);margin-left:6px">ช่องลงนามว่าง</span>'; })()}</div>`; })()}
     <div class="brow">${ro?'':`<button class="btn bs" onclick="gSave()">💾 บันทึก${T.name}</button>`}
-      <button class="btn bp" onclick="gSave(true,'print')">🖨️ ${ro?'':'บันทึก + '}พิมพ์</button><button class="btn bp" onclick="gSave(true,'pdf')">📄 ${ro?'':'บันทึก + '}PDF</button>
+      <button class="btn bo" onclick="gPreview('${d.id||''}')">👁️ Preview</button><button class="btn bp" onclick="gSave(true,'print')">🖨️ ${ro?'':'บันทึก + '}พิมพ์</button><button class="btn bp" onclick="gSave(true,'pdf')">📄 ${ro?'':'บันทึก + '}PDF</button>
       ${d.id&&!ro&&d.type!=='TX'?`<button class="btn ba" onclick="gSave(true,'${d.type==='QT'?'BL':'TX'}')">→ ${d.type==='QT'?'สร้างใบวางบิล':'ออกใบกำกับภาษี'}จากใบนี้</button>`:''}
       ${d.id&&!ro?`<span style="flex:1"></span><button class="btn bo" onclick="gReplace('${d.id}')" title="ยกเลิกใบนี้แล้วสร้างใบใหม่ที่คัดลอกข้อมูลมาให้แก้">↺ ยกเลิกและออกใบใหม่แทน</button><button class="btn bd" onclick="gCancel('${d.id}')">🚫 ยกเลิก</button>`:''}
     </div></div>`;
@@ -8616,6 +8704,13 @@ function gAddRef(pull){
   if(pull){ const empty=gEdit.items.length===1&&!gEdit.items[0].desc&&!gTotals(gEdit).up;
     const add=JSON.parse(JSON.stringify(s.items||[])); gEdit.items=empty?add:gEdit.items.concat(add); gEdit.vat=s.vat!==false; }
   gEdit._dirty=true; gRenderEditor();
+}
+/* เลือกลายเซ็นรายใบ — ใบที่บันทึกแล้ว (รวมใบที่ถูกอ้างอิง/ยกเลิก) บันทึกค่านี้ทันที ไม่กระทบรายการ/ยอด */
+function gSetSig(v){
+  if(!gEdit) return; gEdit.sig=v;
+  const o=gEdit.id&&gDoc(gEdit.id); if(o){ o.sig=v; o.updatedAt=gNow(); gPersist(); gDb('g_docs',o); }
+  else gEdit._dirty=true;
+  gRenderEditor();
 }
 function gSave(andThen,what){
   const d=gEdit; if(!d) return;
@@ -8696,7 +8791,7 @@ function gDocHTML(d){
   const noteLines=Math.max(3,String(d.note||'').split('\n').length+1);
   const minRows=(window.G_ROWS||19)-Math.max(0,noteLines-3), pad=Math.max(0,minRows-lines.length);   // เติมแถวว่างให้ตารางเต็มหน้า A4
   const isQT=d.type==='QT';
-  const sigImg=(CO.signData&&CO.signShow!==false)?`<img src="${CO.signData}" style="max-height:${Math.round(40*signScale()/100)}pt;max-width:${Math.round(130*signScale()/100)}pt">`:'';
+  const sigImg=signImgTag(signFor(isQT?'qt':'bl',d.sig),130,40,'pt');
   const contact=String(CO.contact||'').replace(/^\s*\(\s*|\s*\)\s*$/g,'');
   const css=`*{box-sizing:border-box}body{margin:0;font-family:Sarabun,'TH Sarabun New',Tahoma,sans-serif;color:#000;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .pg{width:186mm;margin:0 auto}
@@ -8739,12 +8834,54 @@ function gTaxHTML(d){
     String(it.detail||'').split('\n').filter(x=>x.trim()).forEach(x=>rows.push({desc:'\u00a0\u00a0\u00a0'+x,sub:true})); });
   const refTxt=(d.refs||[]).map(r=>{ const x=gDoc(r); return x?GT[x.type].name+' '+x.no:''; }).filter(Boolean).join(' · ');
   const cust={name:c.name,branch:c.branch||'',addr:[c.addr1,c.addr2].filter(Boolean).join(' '),taxId:c.taxId||'-',tel:c.tel,fax:c.fax,terms:c.terms,due:gDue(d.date,c.terms)};
-  const body=buildDCTaxHTML(d.no,d.date,null,cust,[],t.up,t.vat,t.grand,(d.date||'').slice(0,7),{rows,note:[refTxt?'อ้างอิง '+refTxt:'',d.note||''].filter(Boolean).join(' · ')});
+  const body=buildDCTaxHTML(d.no,d.date,null,cust,[],t.up,t.vat,t.grand,(d.date||'').slice(0,7),{signKind:'gtx',sig:d.sig,rows,note:[refTxt?'อ้างอิง '+refTxt:'',d.note||''].filter(Boolean).join(' · ')});
   const cancel=d.status==='cancelled'?'<div style="position:fixed;top:40%;left:0;right:0;text-align:center;font-size:60pt;color:rgba(200,0,0,.25);transform:rotate(-25deg);font-weight:700">ยกเลิก</div>':'';
   return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ใบกำกับภาษี '+esc(d.no)+'</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>*{margin:0;padding:0}@page{size:A4 portrait;margin:0}body{margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>'+cancel+body+'</body></html>';
 }
-function gPrintDoc(id){ const d=gDoc(id); if(!d) return null;
+function gPrintDoc(id){ const d=gDoc(id); return d?gPrintDocOf(d):null; }
+function gPrintDocOf(d){
   return d.type==='TX'?{html:gTaxHTML(d),name:'ใบกำกับภาษี '+d.no,orient:'portrait',margin:[0,0,0,0]}:{html:gDocHTML(d),name:GT[d.type].name+' '+d.no,orient:'portrait',margin:[8,12,10,12]}; }
+/* ---------- Preview เอกสารลูกค้าทั่วไป (ใบเสนอราคา / ใบวางบิล / ใบกำกับภาษี) ----------
+   เปิดจากหน้าแก้ไข = แสดงตามที่กำลังแก้ (ยังไม่ต้องบันทึก) · เปิดจากรายการ = ใบที่บันทึกไว้ */
+let _gPv=null;
+function gPreview(id){
+  let d, fromEdit=false;
+  if(!id||(gEdit&&String(gEdit.id)===String(id))){
+    if(!gEdit) return; fromEdit=true;
+    d=JSON.parse(JSON.stringify(gEdit)); d.items=(d.items||[]).filter(it=>it.desc||it.detail||gItemAmt(it)); d.items.forEach(it=>it.amount=gItemAmt(it)); Object.assign(d,gTotals(d));
+  } else d=gDoc(id);
+  if(!d) return;
+  const p=gPrintDocOf(d); _gPv={id:d.id||'',fromEdit,dirty:fromEdit&&(!d.id||gEdit._dirty),ro:d.status==='cancelled'};
+  let m=document.getElementById('g-pv-modal');
+  if(!m){ m=document.createElement('div'); m.id='g-pv-modal'; m.className='g-pv no-print';
+    m.innerHTML=`<div class="g-pv-box"><div class="g-pv-bar"><span class="g-pv-t"></span><span class="g-pv-pct"></span>
+      <span style="flex:1"></span><button data-a="print">🖨️ พิมพ์</button><button data-a="pdf">📄 PDF</button><button data-a="close">✕ ปิด</button></div>
+      <div class="g-pv-body"><div class="g-pv-wrap"><iframe title="preview"></iframe></div></div></div>`;
+    m.addEventListener('click',e=>{ const a=e.target.dataset?.a; if(a) gPvAct(a); else if(e.target===m) gPvAct('close'); });
+    document.body.appendChild(m); window.addEventListener('resize',()=>{ if(m.style.display==='flex') gPvFit(); }); }
+  m.querySelector('.g-pv-t').textContent='👁️ '+p.name+(d.status==='cancelled'?' (ยกเลิกแล้ว)':_gPv.dirty?' — ยังไม่บันทึก':'');
+  m.querySelector('[data-a=print]').textContent=_gPv.dirty?'💾 บันทึก + พิมพ์':'🖨️ พิมพ์';
+  m.querySelector('[data-a=pdf]').textContent=_gPv.dirty?'💾 บันทึก + PDF':'📄 PDF';
+  const fr=m.querySelector('iframe'); fr.style.height='1123px';
+  fr.onload=()=>{ try{ const h=fr.contentDocument.documentElement.scrollHeight; fr.style.height=Math.max(1123,h)+'px'; }catch(e){} gPvFit(); };
+  fr.srcdoc=p.html;
+  m.style.display='flex'; document.body.style.overflow='hidden'; gPvFit();
+}
+function gPvFit(){
+  const m=document.getElementById('g-pv-modal'); if(!m) return;
+  const body=m.querySelector('.g-pv-body'), wrap=m.querySelector('.g-pv-wrap'), fr=m.querySelector('iframe');
+  const W=820, H=parseInt(fr.style.height)||1123;
+  const z=Math.min(1,(body.clientWidth-24)/W,(body.clientHeight-24)/Math.min(H,1160));
+  wrap.style.width=W+'px'; wrap.style.height=H+'px'; wrap.style.zoom=Math.max(0.3,z);
+  m.querySelector('.g-pv-pct').textContent=Math.round(Math.max(0.3,z)*100)+'%';
+}
+function gPvAct(a){
+  const m=document.getElementById('g-pv-modal'), pv=_gPv;
+  if(a==='close'||!pv){ if(m) m.style.display='none'; document.body.style.overflow=''; return; }
+  gPvAct('close');
+  if(pv.fromEdit) gSave(true,a); else if(a==='print') gPrint(pv.id); else gPdf(pv.id);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('g-pv-modal')?.style.display==='flex') gPvAct('close'); });
 function gMarkPrinted(id){ const d=gDoc(id); if(!d||d.printedAt) return; d.printedAt=gNow(); d.updatedAt=d.printedAt; gPersist(); gDb('g_docs',d); }
 function gPrint(id){ const p=gPrintDoc(id); if(p){ printDocNow(p); gMarkPrinted(id); } }
 function gPdf(id){ const p=gPrintDoc(id); if(p){ exportPDF(p); gMarkPrinted(id); } }
