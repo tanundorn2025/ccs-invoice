@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-13c | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-14c | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -474,7 +474,11 @@ table.sig-use select{width:100%;padding:4px 6px;border:1px solid var(--bord);bor
 .g-pv{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);padding:8px}
 .g-pv-box{background:#fff;border-radius:12px;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.3)}
 .g-pv-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#1a3a5c;color:#fff;padding:8px 14px}
-.g-pv-t{font-weight:700;font-size:14.5px}.g-pv-pct{font-size:12px;color:#c9d6e8}
+.g-pv-t{font-weight:700;font-size:14.5px}.g-pv-pct{font-size:12px;color:#fff;min-width:44px;text-align:center;font-weight:700}
+.pv-zoom{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.12);border-radius:9px;padding:3px;margin-left:10px}
+.g-pv-bar .pv-zoom button{background:transparent;color:#dfe8f5;padding:5px 10px;font-size:12.5px;border-radius:7px;min-width:30px}
+.g-pv-bar .pv-zoom button.on{background:#fff;color:#1a3a5c}
+.g-pv-bar .pv-zoom button:hover{background:rgba(255,255,255,.25)}
 .g-pv-bar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
 .g-pv-bar button[data-a=print]{background:#fff;color:#1a3a5c}.g-pv-bar button[data-a=pdf]{background:#1a7f37}
 .g-pv-body{flex:1;min-height:0;overflow:auto;background:#e9ecef;padding:12px}
@@ -486,7 +490,7 @@ table.sig-use select{width:100%;padding:4px 6px;border:1px solid var(--bord);bor
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-13c</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-14c</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -616,8 +620,9 @@ table.sig-use select{width:100%;padding:4px 6px;border:1px solid var(--bord);bor
     <div style="background:#1a3a5c;color:#fff;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex:0 0 auto">
       <span style="font-size:15px;font-weight:700">👁️ Preview ใบบันทึกเวลา</span>
       <div class="pv-fit" title="ขนาดการแสดง">
-        <button data-fit="page" onclick="tsPvFit('page')">⛶ พอดีหน้าจอ</button><button data-fit="width" onclick="tsPvFit('width')">↔ พอดีความกว้าง</button><button data-fit="100" onclick="tsPvFit('100')">100%</button>
-        <span id="ts-pv-pct"></span>
+        <button data-fit="page" onclick="tsPvFit('page')">⛶ พอดีหน้าจอ</button><button data-fit="width" onclick="tsPvFit('width')">↔ พอดีความกว้าง</button>
+        <button onclick="tsPvStep(-0.1)" title="ย่อ (Ctrl + ลูกกลิ้ง)">−</button><span id="ts-pv-pct"></span><button onclick="tsPvStep(0.1)" title="ขยาย (Ctrl + ลูกกลิ้ง)">＋</button>
+        <button data-fit="100" onclick="tsPvFit('100')">100%</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button onclick="printTSNow()" style="background:#fff;color:#1a3a5c;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:USfix,Sarabun,sans-serif">🖨️ พิมพ์</button>
@@ -6478,6 +6483,11 @@ function showTSPreview(){
 }
 /* Preview: ย่อให้พอดีจอ — page = เห็นทั้งใบไม่ต้องเลื่อน, width = พอดีความกว้าง (เลื่อนลงได้), 100 = ขนาดจริง */
 let _tsPvMode=(()=>{try{return localStorage.getItem('ts_pv_fit')||'page';}catch(e){return 'page';}})();
+/* − / ＋ : ทีละ 10% (30–300%) — mode เป็นตัวเลข เช่น '0.8' */
+function tsPvStep(d){
+  const cur=parseFloat(document.getElementById('ts-preview-inner')?.style.zoom)||1;
+  tsPvFit(String(Math.max(0.3,Math.min(3,Math.round((cur+d)*10)/10))));
+}
 function tsPvFit(mode){
   _tsPvMode=mode; try{localStorage.setItem('ts_pv_fit',mode);}catch(e){}
   const box=document.getElementById('ts-preview-content'), inner=document.getElementById('ts-preview-inner');
@@ -6488,14 +6498,16 @@ function tsPvFit(mode){
   let z=1;
   if(mode==='page') z=Math.min(aw/w,ah/h,1);
   else if(mode==='width') z=Math.min(aw/w,1);
+  else if(mode!=='100'&&!isNaN(+mode)) z=+mode;
   if(mode==='page'&&z<0.42) z=Math.min(aw/w,1);   // ใบยาวมาก ตัวอักษรจะเล็กเกินอ่าน → ใช้พอดีความกว้างแทน
   inner.style.zoom=z;
-  box.scrollTop=0; box.scrollLeft=0;
-  document.querySelectorAll('.pv-fit button').forEach(b=>b.classList.toggle('on',b.dataset.fit===mode));
+  if(isNaN(+mode)||mode==='100'){ box.scrollTop=0; box.scrollLeft=0; }
+  document.querySelectorAll('.pv-fit button').forEach(b=>b.classList.toggle('on',!!b.dataset.fit&&b.dataset.fit===mode));
   const pc=document.getElementById('ts-pv-pct'); if(pc) pc.textContent=Math.round(z*100)+'%';
 }
 function closeTsPreview(){ document.getElementById('ts-preview-modal').style.display='none'; document.body.style.overflow=''; }
 window.addEventListener('resize',()=>{ const m=document.getElementById('ts-preview-modal'); if(m&&m.style.display==='block') tsPvFit(_tsPvMode); });
+document.getElementById('ts-preview-content')?.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); tsPvStep(e.deltaY<0?0.1:-0.1); },{passive:false});
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const m=document.getElementById('ts-preview-modal'); if(m&&m.style.display==='block') closeTsPreview(); } });
 
 function tsPrintDoc(){
@@ -6683,14 +6695,20 @@ function doPrintTS(){
   if(msg){msg.style.display='block';setTimeout(()=>{msg.style.display='none';},10000);}
 }
 /* พิมพ์เอกสารทันที (ไม่ต้องบันทึกไฟล์ก่อน) — แสดงใน iframe แยกแล้วเปิดหน้าต่างพิมพ์ของเบราว์เซอร์ */
+/* HTML ที่จะพิมพ์ — ใส่ระยะขอบกระดาษ (doc.margin) แบบเดียวกับตอนพิมพ์ · forScreen = แสดงบนจอเหมือนแผ่น A4 */
+function docPrintHTML(doc,forScreen){
+  const mg=(doc.margin||[10,10,10,10]).map(x=>(+x||0)+'mm').join(' ');
+  const pw=doc.orient==='landscape'?'297mm':'210mm', ph=doc.orient==='landscape'?'210mm':'297mm';
+  return fixUnderscoreHTML(doc.html).replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
+    .replace('</head>',`<style>@page{margin:0!important}@media print{html,body{margin:0!important}body{padding:${mg}!important}}`+
+      (forScreen?`@media screen{html{background:#fff}html,body{margin:0!important}body{box-sizing:border-box!important;width:${pw}!important;min-height:${ph}!important;padding:${mg}!important}}`:'')+`</style></head>`);
+}
 async function printDocNow(doc){
   const ifr=document.createElement('iframe');
   ifr.setAttribute('aria-hidden','true');
   ifr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
-  const mg=(doc.margin||[10,10,10,10]).map(x=>(+x||0)+'mm').join(' ');
   // @page margin 0 → เบราว์เซอร์ไม่พิมพ์ วันที่/ชื่อหน้า/URL/เลขหน้า ที่หัว-ท้ายกระดาษ ; ระยะขอบย้ายไปเป็น padding แทน
-  const html=fixUnderscoreHTML(doc.html).replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
-    .replace('</head>',`<style>@page{margin:0!important}@media print{html,body{margin:0!important}body{padding:${mg}!important}}</style></head>`);
+  const html=docPrintHTML(doc,false);
   await new Promise(res=>{ ifr.onload=res; ifr.srcdoc=html; document.body.appendChild(ifr); });
   const w=ifr.contentWindow;
   try{ await Promise.race([w.document.fonts.ready,new Promise(r=>setTimeout(r,3000))]); }catch(e){}
@@ -6713,6 +6731,11 @@ function showDocPreview(doc,title){
       <div style="background:#1a3a5c;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
         <span id="doc-pv-title" style="font-size:15px;font-weight:700"></span>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span style="display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.12);border-radius:9px;padding:3px">
+            <button onclick="docPvZoom(-0.1)" style="${B};background:transparent;color:#fff;padding:5px 11px" title="ย่อ">−</button>
+            <span id="doc-pv-pct" style="font-size:12px;font-weight:700;min-width:44px;text-align:center">100%</span>
+            <button onclick="docPvZoom(0.1)" style="${B};background:transparent;color:#fff;padding:5px 11px" title="ขยาย">＋</button>
+            <button onclick="docPvZoom(0)" style="${B};background:transparent;color:#fff;padding:5px 11px" title="ขนาดจริง">100%</button></span>
           <button onclick="printDocNow(_pvDoc)" style="${B};background:#fff;color:#1a3a5c">🖨️ พิมพ์</button>
           <button onclick="exportPDF(_pvDoc)" style="${B};background:#1a8a4a;color:#fff">📄 Export PDF</button>
           <button onclick="downloadText(_pvDoc.html,_pvDoc.name+'.html','text/html')" style="${B};background:#d4920e;color:#1a2035">📥 บันทึกไฟล์ (.html)</button>
@@ -6727,8 +6750,16 @@ function showDocPreview(doc,title){
   document.getElementById('doc-pv-title').textContent='👁️ '+title;
   const html=fixUnderscoreHTML(doc.html).replace(/\sonload="[^"]*print\(\)[^"]*"/g,'')
     .replace('</head>','<style>@media screen{html{background:#e9ecf1}body{background:#fff;max-width:210mm;margin:16px auto!important;padding:12mm!important;box-shadow:0 2px 12px rgba(0,0,0,.15)}}</style></head>');
-  document.getElementById('doc-pv-frame').srcdoc=html;
+  const fr=document.getElementById('doc-pv-frame');
+  fr.onload=()=>docPvZoom(null);
+  fr.srcdoc=html;
   m.style.display='flex';
+}
+let _docPvZ=1;
+function docPvZoom(d){
+  if(d===0) _docPvZ=1; else if(d) _docPvZ=Math.max(0.3,Math.min(3,Math.round((_docPvZ+d)*10)/10));
+  try{ document.getElementById('doc-pv-frame').contentDocument.documentElement.style.zoom=_docPvZ; }catch(e){}
+  const t=document.getElementById('doc-pv-pct'); if(t) t.textContent=Math.round(_docPvZ*100)+'%';
 }
 function closeDocPreview(){ const m=document.getElementById('doc-preview-modal'); if(m) m.style.display='none'; }
 async function previewSum(){
@@ -8840,7 +8871,7 @@ function gTaxHTML(d){
 }
 function gPrintDoc(id){ const d=gDoc(id); return d?gPrintDocOf(d):null; }
 function gPrintDocOf(d){
-  return d.type==='TX'?{html:gTaxHTML(d),name:'ใบกำกับภาษี '+d.no,orient:'portrait',margin:[0,0,0,0]}:{html:gDocHTML(d),name:GT[d.type].name+' '+d.no,orient:'portrait',margin:[8,12,10,12]}; }
+  return d.type==='TX'?{html:gTaxHTML(d),name:'ใบกำกับภาษี '+d.no,orient:'portrait',margin:[0,0,0,0]}:{html:gDocHTML(d),name:GT[d.type].name+' '+d.no,orient:'portrait',margin:[12,12,10,12]}; }
 /* ---------- Preview เอกสารลูกค้าทั่วไป (ใบเสนอราคา / ใบวางบิล / ใบกำกับภาษี) ----------
    เปิดจากหน้าแก้ไข = แสดงตามที่กำลังแก้ (ยังไม่ต้องบันทึก) · เปิดจากรายการ = ใบที่บันทึกไว้ */
 let _gPv=null;
@@ -8854,26 +8885,44 @@ function gPreview(id){
   const p=gPrintDocOf(d); _gPv={id:d.id||'',fromEdit,dirty:fromEdit&&(!d.id||gEdit._dirty),ro:d.status==='cancelled'};
   let m=document.getElementById('g-pv-modal');
   if(!m){ m=document.createElement('div'); m.id='g-pv-modal'; m.className='g-pv no-print';
-    m.innerHTML=`<div class="g-pv-box"><div class="g-pv-bar"><span class="g-pv-t"></span><span class="g-pv-pct"></span>
+    m.innerHTML=`<div class="g-pv-box"><div class="g-pv-bar"><span class="g-pv-t"></span>
+      <span class="pv-zoom"><button data-z="page" title="เห็นทั้งหน้า">⛶ ทั้งหน้า</button><button data-z="width" title="พอดีความกว้าง">↔ ความกว้าง</button>
+        <button data-z="-" title="ย่อ (Ctrl + ลูกกลิ้ง)">−</button><span class="g-pv-pct"></span><button data-z="+" title="ขยาย (Ctrl + ลูกกลิ้ง)">＋</button><button data-z="1" title="ขนาดจริง">100%</button></span>
       <span style="flex:1"></span><button data-a="print">🖨️ พิมพ์</button><button data-a="pdf">📄 PDF</button><button data-a="close">✕ ปิด</button></div>
       <div class="g-pv-body"><div class="g-pv-wrap"><iframe title="preview"></iframe></div></div></div>`;
-    m.addEventListener('click',e=>{ const a=e.target.dataset?.a; if(a) gPvAct(a); else if(e.target===m) gPvAct('close'); });
+    m.addEventListener('click',e=>{ const z=e.target.dataset?.z; if(z){ gPvZoom(z); return; } const a=e.target.dataset?.a; if(a) gPvAct(a); else if(e.target===m) gPvAct('close'); });
+    m.querySelector('.g-pv-body').addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); gPvZoom(e.deltaY<0?'+':'-'); },{passive:false});
     document.body.appendChild(m); window.addEventListener('resize',()=>{ if(m.style.display==='flex') gPvFit(); }); }
   m.querySelector('.g-pv-t').textContent='👁️ '+p.name+(d.status==='cancelled'?' (ยกเลิกแล้ว)':_gPv.dirty?' — ยังไม่บันทึก':'');
   m.querySelector('[data-a=print]').textContent=_gPv.dirty?'💾 บันทึก + พิมพ์':'🖨️ พิมพ์';
   m.querySelector('[data-a=pdf]').textContent=_gPv.dirty?'💾 บันทึก + PDF':'📄 PDF';
   const fr=m.querySelector('iframe'); fr.style.height='1123px';
-  fr.onload=()=>{ try{ const h=fr.contentDocument.documentElement.scrollHeight; fr.style.height=Math.max(1123,h)+'px'; }catch(e){} gPvFit(); };
-  fr.srcdoc=p.html;
+  fr.onload=()=>{ try{ const h=fr.contentDocument.documentElement.scrollHeight; fr.style.height=Math.max(1123,h)+'px';
+      fr.contentDocument.addEventListener('wheel',e=>{ if(!e.ctrlKey) return; e.preventDefault(); gPvZoom(e.deltaY<0?'+':'-'); },{passive:false}); }catch(e){} gPvFit(); };
+  fr.srcdoc=docPrintHTML(p,true);   // ระยะขอบเท่าตอนพิมพ์จริง
   m.style.display='flex'; document.body.style.overflow='hidden'; gPvFit();
 }
+/* ซูม Preview: 'page' = ทั้งหน้า, 'width' = พอดีความกว้าง, ตัวเลข = % ที่เลือก (จำไว้ใช้ครั้งต่อไป) */
+let _gPvZ=(()=>{ try{ const v=localStorage.getItem('g_pv_zoom')||'page'; return isNaN(+v)?v:+v; }catch(e){ return 'page'; } })();
+function gPvZoom(z){
+  const cur=gPvCurZoom();
+  if(z==='+') z=Math.min(3,Math.round((cur+0.1)*10)/10);
+  else if(z==='-') z=Math.max(0.3,Math.round((cur-0.1)*10)/10);
+  else if(z==='1') z=1;
+  _gPvZ=z; try{ localStorage.setItem('g_pv_zoom',String(z)); }catch(e){}
+  gPvFit();
+}
+function gPvCurZoom(){ const w=document.querySelector('#g-pv-modal .g-pv-wrap'); return parseFloat(w?.style.zoom)||1; }
 function gPvFit(){
   const m=document.getElementById('g-pv-modal'); if(!m) return;
   const body=m.querySelector('.g-pv-body'), wrap=m.querySelector('.g-pv-wrap'), fr=m.querySelector('iframe');
-  const W=820, H=parseInt(fr.style.height)||1123;
-  const z=Math.min(1,(body.clientWidth-24)/W,(body.clientHeight-24)/Math.min(H,1160));
-  wrap.style.width=W+'px'; wrap.style.height=H+'px'; wrap.style.zoom=Math.max(0.3,z);
-  m.querySelector('.g-pv-pct').textContent=Math.round(Math.max(0.3,z)*100)+'%';
+  const W=794, H=parseInt(fr.style.height)||1123;
+  const fitW=(body.clientWidth-24)/W, fitP=Math.min(fitW,(body.clientHeight-24)/Math.min(H,1160));
+  let z=_gPvZ==='page'?Math.min(1,fitP):_gPvZ==='width'?fitW:+_gPvZ||1;
+  z=Math.max(0.3,Math.min(3,z));
+  wrap.style.width=W+'px'; wrap.style.height=H+'px'; wrap.style.zoom=z;
+  m.querySelector('.g-pv-pct').textContent=Math.round(z*100)+'%';
+  m.querySelectorAll('.pv-zoom [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===String(_gPvZ)||(b.dataset.z==='1'&&_gPvZ===1)));
 }
 function gPvAct(a){
   const m=document.getElementById('g-pv-modal'), pv=_gPv;
