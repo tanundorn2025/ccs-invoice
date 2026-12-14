@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-14d | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-14e | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -490,7 +490,7 @@ table.sig-use select{width:100%;padding:4px 6px;border:1px solid var(--bord);bor
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-14d</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-14e</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -1549,6 +1549,28 @@ async function exportPDF(doc){
    HELPERS — escape, วันที่, การเก็บข้อมูล (localStorage + Firestore)
    ============================================================ */
 /* ขนาดตัวอักษร (pt) ที่ทำให้ข้อความกว้างไม่เกิน maxPx — ใช้ย่อข้อความยาวในเอกสาร */
+/* ตัดข้อความเป็นหลายบรรทัดให้กว้างไม่เกิน maxPx (วัดแบบเดียวกับ fitPt) — ตัดตามคำ (รองรับภาษาไทย) */
+function wrapPx(text,maxPx,pt){
+  text=String(text??'');
+  try{
+    const c=fitPt._c||(fitPt._c=document.createElement('canvas').getContext('2d'));
+    c.font=pt+'pt Sarabun, "TH Sarabun New", Tahoma, sans-serif';
+    const W=t=>c.measureText(t).width*1.06;
+    if(W(text)<=maxPx) return [text];
+    let segs;
+    try{ segs=[...new Intl.Segmenter('th',{granularity:'word'}).segment(text)].map(x=>x.segment); }catch(e){ segs=text.split(/(\s+)/); }
+    const lines=[]; let cur='';
+    const ind=(text.match(/^\s*-\s*/)||[''])[0].replace(/-/,' ').replace(/\S/g,' ');   // บรรทัดต่อ เยื้องตรงกับข้อความหลัง "-"
+    segs.forEach(sg=>{
+      const nx=cur+sg;
+      if(W(nx)<=maxPx||!cur.trim()){ cur=nx; return; }
+      lines.push(cur.replace(/\s+$/,'')); cur=(ind?'\u00a0\u00a0':'')+sg.replace(/^\s+/,'');
+    });
+    if(cur.trim()) lines.push(cur);
+    // คำเดียวยาวเกินบรรทัด → ตัดทีละตัวอักษร
+    return lines.flatMap(l=>{ if(W(l)<=maxPx) return [l]; const o=[]; let b=''; for(const ch of l){ if(W(b+ch)>maxPx&&b){ o.push(b); b=''; } b+=ch; } if(b) o.push(b); return o; });
+  }catch(e){ return [text]; }
+}
 function fitPt(text,maxPx,basePt,minPt){
   try{
     const c=fitPt._c||(fitPt._c=document.createElement('canvas').getContext('2d'));
@@ -4711,8 +4733,17 @@ function taxPending(mon,pk){
 }
 /* ===== ชุดงาน: แต่ละโรงงาน = "ชุดหลัก" (Invoice ปกติ) + "ชุด Special" — set key: 'PK' / 'PK~S' ===== */
 function skPlant(sk){ return String(sk).split('~')[0]; }
-function skIsSp(sk){ return String(sk).endsWith('~S'); }
-function skLabel(sk){ return (CFG[skPlant(sk)]?.name||skPlant(sk))+' — '+(skIsSp(sk)?'ชุด Special':'ชุดหลัก'); }
+function skIsSp(sk){ return /~S(~|$)/.test(String(sk)); }
+function skSpId(sk){ const m=String(sk).match(/~S~(.+)$/); return m?m[1]:''; }   // Special แยกใบ: 1 Invoice = 1 ใบกำกับภาษี
+function skDom(sk){ return String(sk).replace(/[^A-Za-z0-9_-]/g,'_'); }
+function skLabel(sk){
+  const id=skSpId(sk), inv=id&&S.invoices.find(i=>String(i.id)===id);
+  return (CFG[skPlant(sk)]?.name||skPlant(sk))+' — '+(skIsSp(sk)?'Special'+(inv?' '+inv.no:''):'ชุดหลัก');
+}
+/* ชุด Special ของโรงงานในเดือน — แยกทีละ Invoice */
+function taxSpKeys(mon,pk){
+  return taxPending(mon,pk).filter(i=>i.type==='special').sort((a,b)=>String(a.no||'').localeCompare(String(b.no||''),'en',{numeric:true})).map(i=>pk+'~S~'+i.id);
+}
 let _taxMerge={}, _taxSetOrd={};
 try{_taxMerge=JSON.parse(localStorage.getItem('tax_merge')||'{}')||{};}catch(e){_taxMerge={};}
 try{_taxSetOrd=JSON.parse(localStorage.getItem('tax_set_order')||'{}')||{};}catch(e){_taxSetOrd={};}
@@ -4722,7 +4753,8 @@ function setTaxMerge(mon,pk,v){ if(v) _taxMerge[mon+'|'+pk]=true; else delete _t
 function taxPendingSet(mon,sk){
   const pk=skPlant(sk), l=taxPending(mon,pk);
   if(taxSpMerged(mon,pk)) return skIsSp(sk)?[]:l;
-  return l.filter(i=>(i.type==='special')===skIsSp(sk));
+  const id=skSpId(sk);
+  return l.filter(i=>(i.type==='special')===skIsSp(sk)&&(!id||String(i.id)===id));
 }
 /* ===== คิวรอออกใบกำกับภาษี: ทุกชุดงานทุกเดือนในรายการเดียว (key = 'YYYY-MM|SK') =====
    ค่าเริ่มต้น: เดือนเก่าก่อน → ในเดือน ชุดหลักทุกโรงงาน แล้วชุด Special — ผู้ใช้เลื่อน ▲▼ ได้อิสระ */
@@ -4739,7 +4771,7 @@ function taxQueue(){
   const byIss=(a,b)=>taxIssueMon(qMon(a),skPlant(qSk(a))).localeCompare(taxIssueMon(qMon(b),skPlant(qSk(b))))||(pr(a)-pr(b))||qMon(a).localeCompare(qMon(b));   // เรียงตามเดือนที่ออกจริง (โรงงานย้อนหลังไปอยู่รอบถัดไป)
   const mainL=[], spL=[];
   mons.forEach(m=>taxPlantKeys(m).forEach(sk=>{ if(ok(m,sk)) mainL.push(m+'|'+sk); }));          // ชุดหลักทั้งหมดก่อน
-  mons.forEach(m=>taxPlantKeys(m).forEach(pk=>{ const sk=pk+'~S'; if(ok(m,sk)) spL.push(m+'|'+sk); })); // แล้วชุด Special
+  mons.forEach(m=>taxPlantKeys(m).forEach(pk=>{ if(taxSpMerged(m,pk)) return; taxSpKeys(m,pk).forEach(sk=>{ if(ok(m,sk)) spL.push(m+'|'+sk); }); })); // แล้ว Special (ใบละ 1 Invoice)
   def.push(...mainL.sort(byIss),...spL.sort(byIss));
   const pos=new Map(_taxQOrd.map((k,n)=>[k,n]));
   return taxQBlocks(def.map((k,n)=>({k,n:pos.has(k)?pos.get(k):1e6+n})).sort((a,b)=>a.n-b.n).map(x=>x.k)).flat();
@@ -4830,7 +4862,7 @@ function qMoveInvTo(k,src,dst,after){
   ids.splice(after?i+1:i,0,src); _taxOrd[mon+'|'+sk]=ids; saveTaxOrd(); rerenderTax();
 }
 function taxSetOrder(mon){
-  const ks=taxPlantKeys(mon), def=[...ks, ...ks.map(k=>k+'~S')];
+  const ks=taxPlantKeys(mon), def=[...ks, ...ks.flatMap(k=>taxSpMerged(mon,k)?[]:taxSpKeys(mon,k))];
   const q=taxQueue().filter(k=>qMon(k)===mon).map(qSk);
   return [...q, ...def.filter(k=>!q.includes(k))];
 }
@@ -4844,7 +4876,7 @@ function taxDateFor(mon,pk){
 function gotoTaxSet(mon,sk){
   const sel=document.getElementById('tax-mon');
   if(sel&&sel.value!==mon) gotoTaxMon(mon);
-  setTimeout(()=>{const el=document.getElementById('taxset-'+sk.replace('~','_')); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});},50);
+  setTimeout(()=>{const el=document.getElementById('taxset-'+skDom(sk)); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});},50);
 }
 /* ลำดับโรงงานสำหรับออกใบกำกับภาษี — เลขที่ใบกำกับภาษีจะรันตามลำดับนี้ (เก็บใน CFG[pk].taxSeq) */
 const TAX_PLANT_SEQ=['HEAD','RP','PO','GMO','SLR'];
@@ -5065,7 +5097,7 @@ function taxSetSectionHTML(mon,sk,pendRaw,taxDate,bill){
       <button class="btn bs" ${chosen.length?'':'disabled'} onclick="issueTax('${mon}','${sk}')">✅ ออกใบกำกับภาษี${isSp?' ชุด Special':''} (ใช้เลขที่จริง)</button>
       <span style="font-size:12px;color:var(--muted)">วันที่ในใบ: ${esc(taxDate)}${taxDate.slice(0,7)!==taxIssueMon(mon,pk)?' <span style="color:#c8060a">(คนละเดือนกับ Invoice)</span>':''}${taxLag(pk)?' <span style="color:var(--navy)">· โรงงานนี้ออกย้อนหลัง '+taxLag(pk)+' เดือน</span>':''}</span>
     </div></div>`;
-  h+=chosen.length?taxDocHTML('tax-draft-'+sk.replace('~','_')+'-'+mon,null,'(ร่าง — ยังไม่ออกเลข)',taxDate,bill,chosen,t,mon,true)
+  h+=chosen.length?taxDocHTML('tax-draft-'+skDom(sk)+'-'+mon,null,'(ร่าง — ยังไม่ออกเลข)',taxDate,bill,chosen,t,mon,true)
     :'<div class="alert ai no-print">ยังไม่ได้เลือก Invoice — ติ๊กรายการด้านบนเพื่อดูตัวอย่างใบกำกับภาษี</div>';
   return h;
 }
@@ -5093,7 +5125,7 @@ function genTaxInvoices(){
     const hasSp=allPend.some(i=>i.type==='special'), hasMain=allPend.some(i=>i.type!=='special');
     const bi=qAll.indexOf(mon+'|'+sk);
     const card=document.createElement('div');
-    card.className='card'; card.style.marginBottom='1rem'; card.id='taxset-'+sk.replace('~','_');
+    card.className='card'; card.style.marginBottom='1rem'; card.id='taxset-'+skDom(sk);
     let h=`<div class="ch no-print"><div class="ct"><span class="badge bg-navy" style="font-size:12px" title="ลำดับในคิวรอออก">คิว ${bi>=0?bi+1:'–'}</span> ${skIsSp(sk)?'⭐':'🏭'} ${esc(skLabel(sk))} <span style="font-size:12px;color:var(--muted);font-weight:400">— ${esc(bill.name)} (${esc(bill.branch||'')})</span></div>
       <a href="javascript:void(0)" onclick="document.getElementById('tax-pending').scrollIntoView({behavior:'smooth'})" style="font-size:12px">⬆ จัดลำดับที่คิวด้านบน</a></div>`;
     if(hasSp&&hasMain&&!skIsSp(sk)) h+=`<label class="no-print" style="display:inline-flex;gap:6px;align-items:center;font-size:12.5px;margin:.1rem 0 .3rem;cursor:pointer">
@@ -5193,7 +5225,7 @@ async function doIssueTax(mon,sk,invs,date){
   const rec={id:`${mon}__P${pk}__${no.replace(/\s+/g,'')}__${Date.now().toString(36)}`,mon,   // ต่อท้ายเวลา: เลขเดิมที่ออกใหม่หลังลบประวัติ จะไม่ชนกับรายการที่ถูกลบ
    plant:pk,no,date,
     invIds:invs.map(i=>i.id),up:t.up,vat:t.vat,grand:t.grand,bill:JSON.parse(JSON.stringify(bill)),
-    set:skIsSp(sk)?'special':'main',status:'issued',issuedAt:new Date().toISOString()};
+    set:skIsSp(sk)?'special':'main',setKey:sk,status:'issued',issuedAt:new Date().toISOString()};
   S.taxInvoices.push(rec);
   drafts.forEach(i=>{i.status='confirmed';i.confirmedAt=new Date().toISOString();dbSaveInv(i,true);});
   delete _taxSel[mon+'|'+sk]; delete _taxSeen[mon+'|'+sk]; delete _taxOrd[mon+'|'+sk]; saveTaxOrd();
@@ -5234,7 +5266,7 @@ async function issueQueueAll(){
     try{ done.push(await doIssueTax(b.mon,b.sk,b.invs,b.date)); }
     catch(e){ alert(`จองเลขที่ไม่สำเร็จที่ ${skLabel(b.sk)}: ${e.code||e.message}\nออกไปแล้ว ${done.length} ใบ${done.length?' ('+done.map(r=>r.no).join(', ')+')':''} — ที่เหลือยังไม่ได้ออก`); break; }
   }
-  _taxQOrd=_taxQOrd.filter(k=>!done.some(r=>k===r.mon+'|'+(r.set==='special'?r.plant+'~S':r.plant))); saveTaxQ();
+  _taxQOrd=_taxQOrd.filter(k=>!done.some(r=>k===r.mon+'|'+(r.setKey||(r.set==='special'?r.plant+'~S':r.plant)))); saveTaxQ();
   afterIssue();
   if(done.length) showToast(`🧾 ออกใบกำกับภาษี ${done.length} ใบ: ${done[0].no} – ${done[done.length-1].no}`);
 }
@@ -5248,7 +5280,7 @@ function cancelTax(id){
   r.status='cancelled';
   r.cancelledAt=new Date().toISOString();
   r.cancelReason=reason;
-  if(r.plant){ [r.plant,r.plant+'~S'].forEach(k=>{delete _taxSel[r.mon+'|'+k]; delete _taxSeen[r.mon+'|'+k];}); }
+  if(r.plant){ [r.plant,r.plant+'~S',r.setKey].filter(Boolean).forEach(k=>{delete _taxSel[r.mon+'|'+k]; delete _taxSeen[r.mon+'|'+k];}); }
   // Invoice ในใบที่ยกเลิก → คำนวณใหม่ตามตั้งค่าปัจจุบันทันที (เฉพาะใบในงวดนี้ ไม่แตะงวดอื่น)
   const ch=invRecalcPreview((r.invIds||[]).map(id=>S.invoices.find(i=>i.id===id)).filter(Boolean));
   const lines=ch.map(x=>'• '+x.inv.no+': '+fmtNum(x.inv.grand)+' → '+fmtNum(x.c.grand)).join('\n');
@@ -5552,11 +5584,15 @@ function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon,op
     }
     return [{no:String(++_n),desc:(inv.no||'—')+' '+(inv.svc||'CLEANING SERVICE FEE.'),amt:fmt(invAmt(inv).up)}];
   });
+  // ขนาดอักษร: คิดจากบรรทัดหลัก (เลขที่ Invoice) เท่านั้น — รายละเอียดที่ยาวจะตัดขึ้นบรรทัดใหม่แทนการย่อทั้งตาราง
+  const rowPt=Math.min(11,...rows.filter(r=>r.no).map(r=>fitPt(r.desc,392,11,6.5)),11);
+  { const out=[];
+    rows.forEach(r=>{ const ls=wrapPx(r.desc,392,rowPt); out.push({...r,desc:ls[0]}); ls.slice(1).forEach(t=>out.push({no:'',desc:t,qty:'',price:'',amt:''})); });
+    rows.length=0; rows.push(...out); }
   const n=Math.max(rows.length,13);
   const col=(cls,get)=>{let h='';for(let i=0;i<n;i++) h+='<div class="ti-r '+cls+'">'+(rows[i]?get(rows[i]):'')+'</div>';return h;};
   // รายการยาว (เลขที่ Invoice รูปแบบใหม่) → ย่อขนาดตัวอักษรให้พอดีช่อง แทนการดันช่องจำนวนเงินตกขอบ
   // ลำดับ / รายการ / จำนวนเงิน ใช้ขนาดอักษรเท่ากัน (ค่าเดียวทั้งตาราง = ขนาดที่ทำให้รายการที่ยาวที่สุดยังพอดีช่อง, สูงสุด 10pt)
-  const rowPt=Math.min(11,...rows.map(r=>fitPt(r.desc,392,11,6.5)));   // รายการในใบกำกับภาษี 11pt (ย่ออัตโนมัติถ้าชื่อยาวเกินช่อง)
   const fitDesc=t=>esc(t);
 
   /* เส้นปะกรอบ: ปรับที่ TI_DASH (ความยาวขีด/ระยะห่าง/ความหนา หน่วย px) — ใช้ค่าตัวเลขตรง ๆ เพื่อให้ export PDF แสดงผลได้ */
