@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-14c | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-14d | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -490,7 +490,7 @@ table.sig-use select{width:100%;padding:4px 6px;border:1px solid var(--bord);bor
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-14c</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-14d</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -5544,7 +5544,14 @@ function buildDCTaxHTML(taxNo,taxDate,group,cust,invs,beforeVat,vat,grand,mon,op
 
   // opt.rows (ลูกค้าทั่วไป): [{desc,qty,price,amt,sub}] — แถวรายละเอียด (sub) ไม่มีลำดับ/จำนวนเงิน
   let _n=0;
-  const rows=opt.rows?opt.rows.map(r=>({no:r.sub?'':String(++_n),desc:r.desc,qty:r.qty||'',price:r.price||'',amt:r.sub?'':r.amt})):(invs||[]).map((inv,i)=>({no:String(i+1),desc:(inv.no||'—')+' '+(inv.svc||(inv.type==='special'?(inv.title||'SPECIAL SERVICE'):'CLEANING SERVICE FEE.')),amt:fmt(invAmt(inv).up)}));
+  // Special: บรรทัดแรก = เลขที่ Invoice + ยอด, บรรทัดถัดไป = รายการที่กรอกไว้ ขึ้นต้นด้วย "-" (ไม่มีลำดับ/ยอด)
+  const rows=opt.rows?opt.rows.map(r=>({no:r.sub?'':String(++_n),desc:r.desc,qty:r.qty||'',price:r.price||'',amt:r.sub?'':r.amt})):(invs||[]).flatMap(inv=>{
+    if(inv.type==='special'){
+      const det=(inv.items||[]).map(x=>String(x.desc||x.name||'').trim()).filter(Boolean).map(t=>({no:'',desc:(t.startsWith('-')?'':'-')+t,amt:''}));
+      return [{no:String(++_n),desc:inv.svc?(inv.no||'—')+' '+inv.svc:(inv.no||'—'),amt:fmt(invAmt(inv).up)},...det];
+    }
+    return [{no:String(++_n),desc:(inv.no||'—')+' '+(inv.svc||'CLEANING SERVICE FEE.'),amt:fmt(invAmt(inv).up)}];
+  });
   const n=Math.max(rows.length,13);
   const col=(cls,get)=>{let h='';for(let i=0;i<n;i++) h+='<div class="ti-r '+cls+'">'+(rows[i]?get(rows[i]):'')+'</div>';return h;};
   // รายการยาว (เลขที่ Invoice รูปแบบใหม่) → ย่อขนาดตัวอักษรให้พอดีช่อง แทนการดันช่องจำนวนเงินตกขอบ
