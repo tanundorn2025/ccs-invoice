@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- CCS Invoice System | build 2026-12-14g | restored from repo commit 3f72a44 with the Designer removed -->
+<!-- CCS Invoice System | build 2026-12-15a | restored from repo commit 3f72a44 with the Designer removed -->
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -490,7 +490,7 @@ table.sig-use select{width:100%;padding:4px 6px;border:1px solid var(--bord);bor
 
 <header class="hdr">
   <div class="hdr-logo"><span class="hdr-badge">CCS</span>ระบบออก Invoice &amp; Summary — HOYA OPTICS</div>
-  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-14g</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
+  <div class="hdr-meta">Chiangmai Cleaning and Supply Service · build <span id="app-build">2026-12-15a</span> <span id="rt-badge" class="rt-badge" style="display:none"></span> <button id="upd-btn" onclick="checkUpdate(true)" title="ตรวจสอบ/โหลดเวอร์ชันล่าสุด" style="margin-left:6px;padding:2px 9px;border:1px solid rgba(255,255,255,.5);border-radius:99px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;cursor:pointer">🔄 อัปเดต</button></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
@@ -8883,7 +8883,7 @@ function gDocHTML(d){
   });
   if((d.refs||[]).length) lines.push({t:'Ref : '+d.refs.map(r=>gDoc(r)?.no||'').filter(Boolean).join(', '),sub:true});
   const noteLines=Math.max(3,String(d.note||'').split('\n').length+1);
-  const minRows=(window.G_ROWS||19)-Math.max(0,noteLines-3), pad=Math.max(0,minRows-lines.length);   // เติมแถวว่างให้ตารางเต็มหน้า A4
+  const minRows=(window.G_ROWS||18)-Math.max(0,noteLines-3), pad=Math.max(0,minRows-lines.length);   // 18 แถว: เผื่อพื้นที่เขียนชื่อ/ตำแหน่งผู้อนุมัติ   // เติมแถวว่างให้ตารางเต็มหน้า A4
   const isQT=d.type==='QT';
   const sigImg=signImgTag(signFor(isQT?'qt':'bl',d.sig),130,40,'pt');
   const contact=String(CO.contact||'').replace(/^\s*\(\s*|\s*\)\s*$/g,'');
@@ -8898,7 +8898,7 @@ function gDocHTML(d){
   td{border-left:1px solid #000;border-right:1px solid #000;padding:1.5pt 5pt;vertical-align:top;height:17pt}
   td.c{text-align:center}td.n{text-align:right;white-space:nowrap}td.sub{padding-left:16pt;font-size:10pt}
   .tot td{border:1px solid #000;font-weight:700}.words{background:#fcd5b4;text-align:center;font-weight:700;padding:4pt;border:1px solid #000;border-top:0}
-  .sig{display:flex;justify-content:space-between;margin-top:22pt;text-align:center}.sig>div{width:44%}.sl{border-bottom:1px dotted #000;height:42pt;display:flex;align-items:flex-end;justify-content:center}`;
+  .sig{display:flex;justify-content:space-between;margin-top:10pt;text-align:center}.sig>div{width:44%}.sig-fill>div:not(.sl){line-height:24pt}.sig-fill>div:nth-child(2){margin-top:2pt}.sl{border-bottom:1px dotted #000;height:42pt;display:flex;align-items:flex-end;justify-content:center}`;
   const wm=d.status==='cancelled'?'<div style="position:fixed;top:38%;left:0;right:0;text-align:center;font-size:64pt;color:rgba(200,0,0,.22);transform:rotate(-25deg);font-weight:700;z-index:9">ยกเลิก</div>':'';
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(T.name)} ${esc(d.no)}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>${css}@page{size:A4 portrait;margin:0}@media print{body{padding:8mm 12mm 10mm}}</style></head><body>${wm}<div class="pg">
     <div class="lh">${logo}<div><div class="n">${esc(CO.nameTh)}</div><div class="a">${esc(CO.addr)}</div><div class="a">โทร. ${esc(CO.tel)}${CO.fax?' &nbsp;โทรสาร '+esc(CO.fax):''} &nbsp; Email : ${esc(String(CO.email||'').toLowerCase())}</div><div class="a">เลขประจำตัวผู้เสียภาษี ${esc(CO.tax||'-')}</div></div></div>
@@ -8918,7 +8918,7 @@ function gDocHTML(d){
       <tr class="tot"><td colspan="2">ยอดรวม</td><td class="n">${gF(t.grand)}</td></tr>
     </tbody></table>
     <div class="words">${esc(thaiBahtText(t.grand))}</div>
-    <div class="sig">${isQT?`<div><div class="sl"></div><div>ผู้อนุมัติ ( ............................................ )</div><div>ตำแหน่ง ........................................</div></div>`:`<div><div class="sl"></div><div>ผู้รับวางบิล ( ............................................ )</div><div>วันที่ ........./........./.........</div></div>`}
+    <div class="sig">${isQT?`<div class="sig-fill"><div class="sl"></div><div>ผู้อนุมัติ ( ............................................ )</div><div>ตำแหน่ง ........................................</div></div>`:`<div class="sig-fill"><div class="sl"></div><div>ผู้รับวางบิล ( ............................................ )</div><div>วันที่ ........./........./.........</div></div>`}
       <div><div class="sl">${sigImg}</div><div>( ${esc(contact)} )</div><div>${isQT?'ผู้เสนอราคา':'ผู้วางบิล'}</div></div></div>
   </div></body></html>`;
 }
